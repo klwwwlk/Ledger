@@ -1,1514 +1,562 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>隨手記帳本 - 手機專用個人收支管理</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Inter 與思源黑體以確保數字與中文清晰對齊 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-    html, body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
-      margin: 0;
-      padding: 0;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .pb-safe {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-    }
-    .pt-safe {
-      padding-top: max(0.75rem, env(safe-area-inset-top));
-    }
-    @keyframes slideUp {
-      from {
-        transform: translateY(100%);
-        opacity: 0.6;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>隨手記帳本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-th=lav]{--bg:#e6e3fa;--pat:radial-gradient(circle at 12% 8%,#fffc,transparent 38%),radial-gradient(circle at 92% 88%,#f6c6ee99,transparent 42%),linear-gradient(160deg,#dbe5ff,#efe3fb);--sf:#ffffffe0;--sol:#fff;--s2:#efecfc;--tx:#2b2652;--mu:#716ca3;--bd:#d9d3f5;--ac:#7a68e4;--ao:#fff;--inc:#0b8f6b;--exp:#d93a74;--hi:#b6ffe3;--he:#ffc2da;--hero:radial-gradient(circle at 88% -10%,#ffffff66,transparent 45%),linear-gradient(135deg,#9a8af7,#5648c2);--ho:#fff;--r:24px;--rb:999px;--f:Inter,"Noto Sans TC",sans-serif;--sh:0 8px 24px #7a68e430,inset 0 1px #fff;--bs:0 3px 0 #d3cdf3;--ps:0 3px 0 #4a3bb0,0 8px 16px #7a68e44d;--ir:32%}
+[data-th=hud]{--bg:#050505;--pat:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/22px 22px;--sf:#0b0b0be6;--sol:#0b0b0b;--s2:#151515;--tx:#e8e8e8;--mu:#8a8a8a;--bd:#333;--ac:#fff;--ao:#000;--inc:#b8ffd9;--exp:#ff9d9d;--hi:#b8ffd9;--he:#ff9d9d;--hero:repeating-linear-gradient(0deg,#ffffff10 0 1px,#0000 1px 3px),#0d0d0d;--ho:#fff;--hbd:#fff;--r:0;--rb:0;--f:"JetBrains Mono","Noto Sans TC",ui-monospace,monospace;--sh:none;--bs:none;--br:block;--up:uppercase;--ir:0;--if:grayscale(1) contrast(1.3);--bgl:transparent}
+[data-th=y2k]{--bg:#d6e6fa;--pat:radial-gradient(#fff9 1px,transparent 1.6px) 0 0/6px 6px,radial-gradient(circle at 85% 6%,#fff,transparent 30%),linear-gradient(180deg,#e9f1fd,#c9dcf6 60%,#e7e0fa);--sf:linear-gradient(#fffffff2,#e6eefaf2);--sol:#f3f7fd;--s2:#e2ebf8;--tx:#2f4163;--mu:#6f81a5;--bd:#a3b5d2;--ac:#5f8fe3;--ao:#fff;--inc:#23806c;--exp:#b83d80;--hi:#bff5e6;--he:#ffc6e6;--hero:linear-gradient(180deg,#ffffff8c 0 46%,#ffffff00 47%),linear-gradient(180deg,#8fb6f5,#4a79d4);--ho:#fff;--hd:linear-gradient(#fff,#c4d4ec);--r:16px;--rb:99px;--sh:inset 0 1px #fff,0 4px 12px #5f8fe340;--bs:inset 0 1px #fff,0 1px 3px #5f8fe366;--bgl:linear-gradient(#fff,#d3e1f6);--pbg:linear-gradient(#b5d1ff,#5887dd);--ps:inset 0 1px #ffffffb0,0 2px 6px #5887dd88;--ir:50%;--is:inset 0 1px 3px #9fb0cb88}
+[data-th=edit]{--bg:#f6f6f3;--pat:none;--sf:#fff;--sol:#fff;--s2:#f0f0ec;--tx:#141414;--mu:#76766f;--bd:#cfcfc8;--ac:#141414;--ao:#fff;--inc:#2d6a4f;--exp:#a4161a;--hi:#2d6a4f;--he:#a4161a;--hero:#fff;--ho:#141414;--hbd:#141414;--r:0;--rb:0;--f:"Noto Serif TC","Shippori Mincho",serif;--sh:none;--bs:none;--if:grayscale(1) sepia(.3);--ir:0;--bgl:transparent}
+[data-th=vis]{--bg:#000;--pat:radial-gradient(#ffffff40 1px,transparent 1.4px) 0 0/9px 9px;--sf:#0a0a0fe6;--sol:#0a0a0f;--s2:#15151d;--tx:#ececf2;--mu:#8b8b9c;--bd:#272733;--ac:#3a3aff;--ao:#fff;--inc:#8fb0ff;--exp:#ff8aa0;--hi:#a9c2ff;--he:#ffa5b6;--hero:radial-gradient(circle at 84% 50%,transparent 30px,#3a3aff 31px 33px,transparent 34px),radial-gradient(circle at 84% 50%,transparent 44px,#3a3aff66 45px 46px,transparent 47px),radial-gradient(circle at 84% 50%,#fff 2px,transparent 3px),#000;--ho:#fff;--hbd:#3a3aff;--r:4px;--rb:3px;--f:"JetBrains Mono","Noto Sans TC",ui-monospace,monospace;--sh:0 0 18px #3a3aff22;--bs:none;--br:block;--up:uppercase;--if:grayscale(1) brightness(1.3);--ir:50%;--bgl:transparent}
+[data-th=bk]{--bg:#c4b93c;--pat:repeating-linear-gradient(90deg,#0000 0 38px,#0001 38px 40px),repeating-linear-gradient(0deg,#0000 0 38px,#0000000d 38px 40px);--sf:#c0c0c0;--sol:#c0c0c0;--s2:#d4d0c8;--tx:#111;--mu:#4a4a4a;--bd:#404040;--ac:#000080;--ao:#fff;--inc:#006400;--exp:#a00000;--hi:#9dffa0;--he:#ffb0b0;--hero:linear-gradient(90deg,#000080,#1084d0);--ho:#fff;--hd:linear-gradient(90deg,#000080,#1084d0);--hdt:#fff;--r:0;--rb:0;--f:"Courier New","Noto Sans TC",monospace;--sh:inset 1px 1px #fff,inset -1px -1px #808080,2px 2px 0 #0006;--bs:inset 1px 1px #fff,inset -1px -1px #808080,1px 1px 0 #000;--is:inset 1px 1px #808080,inset -1px -1px #fff;--ir:0;--bgl:#c0c0c0;--pbg:#000080;--ps:inset 1px 1px #6a6ad0,inset -1px -1px #000040,1px 1px 0 #000}
+[data-th=swiss]{--bg:#dde3e5;--pat:linear-gradient(90deg,#0b0b0b14 1px,transparent 1px) 0 0/48px 48px,linear-gradient(#0b0b0b14 1px,transparent 1px) 0 0/48px 48px;--sf:#f5f7f8;--sol:#f5f7f8;--s2:#e6ebed;--tx:#0b0b0b;--mu:#5d676c;--bd:#0b0b0b;--bw:2px;--ac:#1c3cff;--ao:#fff;--inc:#2b8a00;--exp:#e0168a;--hi:#c6f10e;--he:#ff7ac6;--hero:linear-gradient(90deg,#c6f10e 0 12px,#0b0b0b 12px);--ho:#fff;--r:0;--rb:0;--f:"Helvetica Neue",Arial,"Noto Sans TC",sans-serif;--sh:4px 4px 0 #0b0b0b;--bs:2px 2px 0 #0b0b0b;--ps:2px 2px 0 #0b0b0b;--br:block;--ir:0;--if:saturate(1.5) contrast(1.1)}
+[data-th=slvr]{--bg:#0a0a0a;--pat:radial-gradient(ellipse at 15% 0,#6a6a6a66,transparent 55%),radial-gradient(ellipse at 90% 100%,#ffffff2a,transparent 50%);--sf:linear-gradient(160deg,#ffffff22,#ffffff0a);--sol:#171717;--s2:#ffffff12;--tx:#f4f4f4;--mu:#a3a3a3;--bd:#ffffff26;--ac:#e8e8e8;--ao:#000;--inc:#d6efe2;--exp:#efd6da;--hi:#d6efe2;--he:#efd6da;--hero:linear-gradient(135deg,#ffffff38,#ffffff08);--ho:#fff;--r:20px;--rb:999px;--f:"Helvetica Neue",Inter,"Noto Sans TC",Arial,sans-serif;--sh:0 12px 32px #0008,inset 0 1px #ffffff55;--bs:inset 0 1px #ffffff40;--pbg:linear-gradient(180deg,#fff,#b9b9b9);--ps:inset 0 1px #fff,0 4px 14px #ffffff33;--bf:blur(18px) saturate(1.5);--if:grayscale(.85);--ir:50%}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f);background:var(--pat),var(--bg);color:var(--tx);display:flex;justify-content:center;text-transform:var(--up,none)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--s2);border:var(--bw,1px) solid var(--bd);border-radius:calc(var(--rb)*.6);padding:8px 10px;width:100%;min-width:0;outline:0;box-shadow:var(--is,none);text-transform:none;-webkit-appearance:none;appearance:none}
+input[type=date],select{height:40px}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+::placeholder{color:var(--mu);font-size:13px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.n{font-variant-numeric:tabular-nums}
+#app{position:relative;width:100%;max-width:448px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;border-inline:1px solid var(--bd)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--hd,var(--sol));color:var(--hdt,var(--tx));border-bottom:var(--bw,1px) solid var(--bd);z-index:5;flex:none}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.brand>div{min-width:0}
+.lg{width:32px;height:32px;display:grid;place-items:center;background:var(--ac);color:var(--ao);font-weight:800;border-radius:var(--ir,10px);flex:none;font-style:normal}
+h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{display:block;font-size:10px;color:var(--inc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{display:flex;gap:5px;flex:none}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.2;border-radius:var(--rb);background:var(--bgl,var(--s2));color:var(--tx);border:var(--bw,1px) solid var(--bd);box-shadow:var(--bs,none);white-space:nowrap;text-align:center}
+.b:active{transform:translateY(1px) scale(.97)}
+.pri{background:var(--pbg,var(--ac));color:var(--ao);border-color:var(--ac);box-shadow:var(--ps,var(--bs,none))}
+.dg{color:var(--exp)}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.c{position:relative;background:var(--sf);border:var(--bw,1px) solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);backdrop-filter:var(--bf,none);-webkit-backdrop-filter:var(--bf,none);padding:14px;min-width:0}
+.c::before,.c::after{content:"";position:absolute;width:10px;height:10px;display:var(--br,none);pointer-events:none;border:0 solid var(--ac)}
+.c::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.c::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.hero{background:var(--hero);color:var(--ho);border-color:var(--hbd,var(--bd));padding:18px}
+.hero .lb{color:inherit;opacity:.8}
+.hero>b{display:block;font-size:clamp(26px,9vw,34px);font-weight:800;margin-top:2px;overflow-wrap:anywhere;line-height:1.15}
+.hl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.bdg{background:#ffffff26;padding:2px 9px;border-radius:99px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.bar0{height:6px;background:#ffffff33;border-radius:9px;overflow:hidden;margin-top:12px}
+.bar0 i{display:block;height:100%;border-radius:9px;background:var(--hi);transition:width .3s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff2e}
+.two div{background:#ffffff1a;padding:7px 10px;border-radius:calc(var(--r)*.4);font-size:11px;min-width:0}
+.two b{display:block;font-size:clamp(13px,4.4vw,17px);margin-top:2px;overflow-wrap:anywhere}
+.lb{font-size:11px;color:var(--mu);letter-spacing:.04em}
+.mon{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+.mon .a{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--rb);flex:none}
+.mon .t{font-weight:800;font-size:14px;padding:6px 8px;flex:1}
+.seg{display:flex;background:var(--s2);padding:3px;border-radius:var(--rb);border:var(--bw,1px) solid var(--bd);flex:none;box-shadow:var(--is,none)}
+.seg button{flex:1;padding:6px 10px;font-size:12px;font-weight:700;border-radius:var(--rb);color:var(--mu);white-space:nowrap}
+.seg button.on{background:var(--pbg,var(--ac));color:var(--ao);box-shadow:var(--ps,none)}
+.fl{display:flex;gap:8px;align-items:center;min-width:0}.fl.w{flex-wrap:wrap}
+.demo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;border-style:dashed}.demo span{min-width:0;flex:1}
+.day{padding:0;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 160px}
+.dh{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--s2);font-size:11px;font-weight:700;color:var(--mu)}
+.dh span:first-child{white-space:nowrap}.dh .n{text-align:right;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-top:1px solid var(--bd)}
+.row:active{background:var(--s2)}
+.rl{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.ic{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--ir,calc(var(--r)*.55));font-size:18px;flex:none;filter:var(--if,none)}
+.rt{flex:1;min-width:0}
+.rn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;min-width:0}
+.rn em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rn span{flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:400;color:var(--mu);border:1px solid var(--bd);padding:0 5px;border-radius:5px}
+.rt p{font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.am{font-weight:800;font-size:14px;flex:none;max-width:42%;text-align:right;overflow-wrap:anywhere}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+.emp{text-align:center;padding:30px 10px;color:var(--mu);font-size:12px;line-height:1.6}
+.emp b{display:block;font-size:14px;color:var(--tx);margin:6px 0 3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g2 .c{padding:12px}.g2 b{display:block;font-size:clamp(14px,4.8vw,18px);font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:10px}
+.bar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bar i{width:100%;max-width:18px;background:var(--k);border-radius:calc(var(--rb)*.2) calc(var(--rb)*.2) 0 0;transition:height .3s}
+.bar.z i{background:var(--s2)}
+.bar span{font-size:9px;color:var(--mu);height:12px;margin-top:5px;line-height:1;white-space:nowrap}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.hh>div{min-width:0}
+h3{font-size:14px}
+.cr>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:12px}
+.cn2{display:flex;align-items:center;min-width:0;flex:1}.cn2 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn2 .ic{width:28px;height:28px;font-size:14px;margin-right:8px}
+.cn2 em{font-style:normal;color:var(--mu);font-size:11px;margin-left:6px;flex:none}
+.pg{height:6px;background:var(--s2);border-radius:9px;margin-top:6px;overflow:hidden}.pg i{display:block;height:100%;border-radius:9px}
+p.d{font-size:12px;color:var(--mu);line-height:1.6}
+.stk{display:flex;flex-direction:column;gap:10px}
+.sub{border:1px solid var(--ac);border-radius:calc(var(--r)*.6);padding:12px;display:flex;flex-direction:column;gap:8px}
+nav{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--hd,var(--sol));border-top:var(--bw,1px) solid var(--bd);z-index:20;backdrop-filter:var(--bf,none);-webkit-backdrop-filter:var(--bf,none)}
+.nv{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:11px;font-weight:700;color:var(--mu);border-radius:var(--rb);min-width:0}
+.nv.on{color:var(--ac)}
+.fab{width:44px;height:34px;display:grid;place-items:center;background:var(--pbg,var(--ac));color:var(--ao);border-radius:calc(var(--rb)*.8);box-shadow:var(--ps,var(--sh));border:var(--bw,0) solid var(--bd)}
+.md{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:#0009;backdrop-filter:blur(3px)}
+.md.on{display:flex}.md.cn{align-items:center;padding:16px}
+.sh{width:100%;max-width:448px;max-height:94dvh;display:flex;flex-direction:column;background:var(--sol);color:var(--tx);border:var(--bw,1px) solid var(--bd);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -10px 40px #0005;animation:up .22s cubic-bezier(.16,1,.3,1);overflow:hidden}
+.cn .sh{max-width:320px;border-radius:var(--r);padding:18px;gap:12px}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:var(--bw,1px) solid var(--bd);flex:none;font-weight:800;font-size:14px;background:var(--hd,none);color:var(--hdt,inherit)}
+.x{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--mu);flex:none}
+.amt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--s2);flex:none}
+.amt div{text-align:right;min-width:0}.amt em{display:block;font-style:normal;font-size:11px;color:var(--mu);height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amt b{font-size:clamp(20px,7vw,26px);font-weight:800;overflow-wrap:anywhere}
+.sc{flex:1;overflow-y:auto;padding:10px 14px;min-height:0}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:11px;font-weight:700;background:var(--s2);border:1.5px solid transparent;border-radius:calc(var(--r)*.55);color:var(--mu);min-width:0;box-shadow:var(--bs,none)}
+.cat span:first-child{font-size:21px;filter:var(--if,none)}.cat span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cat.on{border-color:var(--ac);color:var(--tx);box-shadow:0 0 0 1px var(--ac)}
+.ex{padding:8px 12px;display:flex;flex-direction:column;gap:6px;border-top:var(--bw,1px) solid var(--bd);flex:none}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--s2);flex:none;user-select:none;-webkit-user-select:none}
+.k{padding:11px 0;font-size:16px;font-weight:700;background:var(--bgl,var(--sol));border:var(--bw,1px) solid var(--bd);border-radius:var(--rb);box-shadow:var(--bs,none)}
+.k:active{opacity:.6}
+.k.op{color:var(--ac)}.k.ok{background:var(--pbg,var(--ac));color:var(--ao);font-size:14px;box-shadow:var(--ps,none)}.k.rd{color:var(--exp);font-size:12px}
+.ths{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;overflow-y:auto}
+.th{text-align:left;border:1.5px solid var(--bd);border-radius:10px;padding:6px;background:var(--s2);font-size:12px;font-weight:700;min-width:0;text-transform:none}
+.th.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.th small{color:var(--mu);font-weight:400;margin-top:1px;white-space:normal}
+.pv{font-family:var(--f);background:var(--pat),var(--bg);color:var(--tx);padding:7px;border-radius:7px;display:flex;flex-direction:column;gap:5px;margin-bottom:6px;pointer-events:none;overflow:hidden;text-transform:var(--up,none)}
+.pv .c{padding:7px 9px;border-radius:min(var(--r),10px)}.pv .hero{padding:8px 10px}.pv .hero>b{font-size:17px;margin:0}
+.pv .m{display:flex;gap:4px}.pv .b{padding:3px 8px;font-size:10px}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;opacity:0;transition:opacity .2s;background:var(--tx);color:var(--sol);font-size:12px;font-weight:700;padding:8px 16px;border-radius:14px;text-align:center;width:max-content;max-width:88vw;line-height:1.4;text-transform:none}
+#toast.on{opacity:1}
+/* ===== 各主題專屬特徵 ===== */
+[data-th=lav] .c{border-width:1.5px;border-color:#fff}
+[data-th=lav] .hero{box-shadow:0 14px 30px #5648c255,inset 0 1px #ffffff80}
+[data-th=lav] .nv.on{background:var(--s2)}
+[data-th=lav] .cat.on{background:#fff}
+[data-th=hud] .lb::before{content:"> "}
+[data-th=hud] header,[data-th=hud] nav{border-style:dashed}
+[data-th=hud] .b,[data-th=hud] .k,[data-th=vis] .b,[data-th=vis] .k,[data-th=swiss] .b,[data-th=bk] .b{letter-spacing:.05em}
+[data-th=hud] .pri,[data-th=hud] .seg button.on{box-shadow:0 0 12px #ffffff55}
+[data-th=hud] .nv.on{background:var(--ac);color:var(--ao)}
+[data-th=hud] .ic,[data-th=vis] .ic{border:1px solid var(--bd)}
+[data-th=hud] .bar i{background-image:repeating-linear-gradient(0deg,#0000 0 3px,#000 3px 4px)}
+[data-th=y2k] .b,[data-th=y2k] .seg button{text-shadow:0 1px #fff}[data-th=y2k] .pri,[data-th=y2k] .seg button.on,[data-th=y2k] .k.ok{text-shadow:0 -1px #3a64b0}
+[data-th=y2k] .hero{border-color:#fff;text-shadow:0 1px 2px #3a64b0aa}
+[data-th=y2k] .ic{box-shadow:inset 0 1px #fff,0 1px 4px #0003;border:1px solid #fff}
+[data-th=y2k] .nv.on{background:var(--bgl);box-shadow:var(--bs);border-radius:14px}
+[data-th=y2k] .dh,[data-th=y2k] .mh{background:var(--hd);color:var(--tx)}
+[data-th=edit] header{border-bottom:3px double var(--tx)}
+[data-th=edit] h1{letter-spacing:.3em;font-weight:700}
+[data-th=edit] .c{border-color:var(--tx);border-width:1px}
+[data-th=edit] .hero{position:relative;padding-right:46px}
+[data-th=edit] .hero .hl{position:absolute;right:14px;top:16px;flex-direction:column;gap:10px}
+[data-th=edit] .hero .hl>span:first-child{writing-mode:vertical-rl;letter-spacing:.4em}
+[data-th=edit] .hero>b{font-weight:400;font-size:clamp(30px,10vw,40px)}
+[data-th=edit] .bdg{background:#0000;border:1px solid var(--bd);font-size:10px;max-width:none;writing-mode:vertical-rl;padding:8px 2px}
+[data-th=edit] .two,[data-th=edit] .two div{background:none;border-color:var(--bd)}
+[data-th=edit] .bar0{background:var(--bd)}[data-th=edit] .bar0 i{background:var(--ac)}
+[data-th=edit] .ic{background:none!important;border:1px solid var(--bd)}
+[data-th=edit] .nv.on{box-shadow:inset 0 2px var(--tx);color:var(--tx)}
+[data-th=edit] .b{border-color:var(--tx)}[data-th=edit] .am{font-weight:700}
+[data-th=vis] .hero{padding-right:110px}
+[data-th=vis] .c::before,[data-th=vis] .c::after{width:12px;height:12px}
+[data-th=vis] .nv.on{box-shadow:inset 0 2px var(--ac)}
+[data-th=vis] .pri{box-shadow:0 0 14px #3a3affaa}
+[data-th=bk] .dh,[data-th=bk] .mh{background:var(--hd);color:#fff}
+[data-th=bk] .c{border:2px solid;border-color:#fff #404040 #404040 #fff}
+[data-th=bk] .hero{padding:14px}
+[data-th=bk] .nv.on{background:var(--ac);color:#fff}
+[data-th=bk] .b:active,[data-th=bk] .k:active{box-shadow:var(--is);transform:none;opacity:1}
+[data-th=bk] .ic{background:#d4d0c8!important;box-shadow:var(--is)}
+[data-th=bk] .x{color:#000;background:#c0c0c0;border-radius:0;box-shadow:var(--bs);width:24px;height:24px}
+[data-th=swiss] .bdg{background:#c6f10e;color:#000;border-radius:0;font-weight:800}
+[data-th=swiss] .hero{padding-left:26px;box-shadow:4px 4px 0 var(--ac)}
+[data-th=swiss] header{border-bottom-width:3px}
+[data-th=swiss] .ic{border:2px solid #0b0b0b;box-shadow:2px 2px 0 #0b0b0b}
+[data-th=swiss] .b,[data-th=swiss] .seg button,[data-th=swiss] h1,[data-th=swiss] h3{font-weight:800}
+[data-th=swiss] .nv.on{box-shadow:inset 0 -3px var(--ac)}
+[data-th=swiss] .cat.on{background:#c6f10e;color:#000}
+[data-th=swiss] .dh{background:#0b0b0b;color:#c6f10e}
+[data-th=slvr] .hero>b{background:linear-gradient(180deg,#fff,#8c8c8c);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-th=slvr] .c,[data-th=slvr] .sh{border-top-color:#ffffff55}
+[data-th=slvr] .pri,[data-th=slvr] .seg button.on,[data-th=slvr] .k.ok{text-shadow:0 1px #fff8}
+[data-th=slvr] .nv.on{background:#ffffff1f;box-shadow:inset 0 1px #fff4}
+[data-th=slvr] .ic{box-shadow:inset 0 1px #ffffff55;border:1px solid #ffffff22}
+[data-th=slvr] .sh{background:#101010f2}
+</style>
 </head>
-<body class="bg-slate-200/70 min-h-[100dvh] flex justify-center">
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="l"><path d="M15 19l-7-7 7-7"/></symbol><symbol id="r"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="x"><path d="M6 18L18 6M6 6l12 12"/></symbol><symbol id="p"><path d="M12 4v16m8-8H4"/></symbol>
+<symbol id="t"><path d="M19 7l-.9 12.1A2 2 0 0116.1 21H7.9a2 2 0 01-2-1.9L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></symbol>
+<symbol id="d"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></symbol>
+<symbol id="c"><path d="M11 3.055A9 9 0 1020.945 13H11V3.055zM20.488 9H15V3.512A9 9 0 0120.488 9z"/></symbol>
+<symbol id="s"><path d="M4 7v10c0 2.2 3.6 4 8 4s8-1.8 8-4V7M4 7c0 2.2 3.6 4 8 4s8-1.8 8-4M4 7c0-2.2 3.6-4 8-4s8 1.8 8 4"/></symbol>
+</defs></svg>
+<div id="app">
+<header>
+ <div class="brand"><i class="lg">$</i><div><h1>隨手記帳本</h1><small id="as">本機自動存檔中</small></div></div>
+ <div class="hb">
+  <button class="b" onclick="openTheme()" aria-label="切換主題">🎨</button>
+  <button class="b" onclick="openBatch()">批量補登</button>
+  <button class="b pri" onclick="openTx('expense')">+ 記一筆</button>
+ </div>
+</header>
 
-  <!-- 手機版型主容器：限制最大寬度並滿版高度，杜絕破圖與水平捲動 -->
-  <div id="app" class="relative flex h-[100dvh] w-full max-w-md flex-col bg-slate-50 shadow-xl overflow-hidden">
+<main id="main">
+<section id="v-records">
+ <div class="c mon">
+  <button class="a" onclick="shiftRec(-1)" aria-label="上個月"><svg><use href="#l"/></svg></button>
+  <button class="t" id="rml" onclick="recD=new Date();rec()">—</button>
+  <button class="a" onclick="shiftRec(1)" aria-label="下個月"><svg><use href="#r"/></svg></button>
+ </div>
+ <div class="c hero">
+  <div class="hl"><span class="lb">本月結餘</span><span class="bdg" id="bdg">預算未設定</span></div>
+  <b class="n" id="sb">$0</b>
+  <div class="bar0" id="bw" hidden><i id="bf"></i></div>
+  <div class="two"><div><span class="lb">本月總收入</span><b class="n" id="si" style="color:var(--hi)">$0</b></div><div><span class="lb">本月總支出</span><b class="n" id="se" style="color:var(--he)">$0</b></div></div>
+ </div>
+ <div class="c demo" id="demo" hidden><span>目前顯示範例帳目，方便預覽統計功能。</span><button class="b pri" onclick="clearDemo()">清空範例</button></div>
+ <div class="fl">
+  <div class="seg" id="rf"><button class="on" data-f="all">全部</button><button data-f="expense">支出</button><button data-f="income">收入</button></div>
+  <input id="rs" type="search" placeholder="搜尋分類或備註">
+ </div>
+ <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
 
-    <!-- ==================== 頂部導覽列 ==================== -->
-    <header class="pt-safe flex items-center justify-between border-b border-slate-200/80 bg-white px-4 py-3 shrink-0 z-10">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold shadow-xs">
-          $
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold text-slate-900 truncate">隨手記帳本</h1>
-          <div class="flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span id="autosave-status">本機自動存檔中</span>
-          </div>
-        </div>
-      </div>
+<section id="v-stats" hidden>
+ <div class="seg" id="sg"><button data-p="week">每週統計</button><button class="on" data-p="month">每月統計</button><button data-p="year">每年統計</button></div>
+ <div class="c mon">
+  <button class="a" onclick="shiftSt(-1)" aria-label="上一期"><svg><use href="#l"/></svg></button>
+  <button class="t" id="spl" onclick="so=0;stats()">—</button>
+  <button class="a" onclick="shiftSt(1)" aria-label="下一期"><svg><use href="#r"/></svg></button>
+ </div>
+ <div class="g2">
+  <div class="c"><span class="lb">區間總支出</span><b class="n exp" id="ste">$0</b></div>
+  <div class="c"><span class="lb">區間總收入</span><b class="n inc" id="sti">$0</b></div>
+  <div class="c"><span class="lb">區間淨結餘</span><b class="n" id="stn">$0</b></div>
+  <div class="c"><span class="lb">平均每日支出</span><b class="n" id="sta" style="color:var(--ac)">$0</b></div>
+ </div>
+ <div class="c">
+  <div class="hh"><h3>收支趨勢圖</h3><div class="seg" id="ctp"><button class="on" data-c="expense">支出</button><button data-c="income">收入</button></div></div>
+  <div class="bars" id="bars"></div>
+ </div>
+ <div class="c">
+  <h3 id="sct">支出分類佔比</h3>
+  <div id="donut" style="display:flex;justify-content:center;padding:10px 0"></div>
+  <div class="cr" id="cl" style="display:flex;flex-direction:column;gap:12px"></div>
+ </div>
+</section>
 
-      <!-- 快速操作按鈕 -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openBatchModal()" class="rounded-full bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 active:scale-95 transition">
-          批量補登
-        </button>
-        <button onclick="openAddModal('expense')" class="rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs active:scale-95 transition">
-          + 記一筆
-        </button>
-      </div>
-    </header>
-
-    <!-- ==================== 主內容捲動區 ==================== -->
-    <main class="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-4">
-
-      <!-- >>>>>>>>>>>>>>>> 分頁 1：明細與總覽 <<<<<<<<<<<<<<<< -->
-      <section id="view-records" class="space-y-3.5">
-
-        <!-- 月份切換器 -->
-        <div class="flex items-center justify-between rounded-2xl bg-white px-3 py-2 shadow-xs border border-slate-100">
-          <button onclick="changeRecordMonth(-1)" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition" aria-label="上個月">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <button onclick="resetRecordMonthToToday()" class="text-sm font-bold text-slate-800 px-3 py-1 rounded-xl hover:bg-slate-50">
-            <span id="record-month-label">2026年 12月</span>
-          </button>
-          <button onclick="changeRecordMonth(1)" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition" aria-label="下個月">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <!-- 本月收支總覽卡片 -->
-        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-5 text-white shadow-md">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-indigo-200">本月結餘</span>
-            <span id="budget-badge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-indigo-100">
-              預算未設定
-            </span>
-          </div>
-          <div id="summary-balance" class="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
-            $0
-          </div>
-
-          <!-- 預算進度條（有設定預算時顯示） -->
-          <div id="budget-bar-wrapper" class="mt-3 hidden">
-            <div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
-              <div id="budget-bar-fill" class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-3.5">
-            <div class="rounded-2xl bg-white/10 px-3 py-2">
-              <div class="text-[11px] text-indigo-200">本月總收入</div>
-              <div id="summary-income" class="mt-0.5 text-base font-bold text-emerald-300 tabular-nums">$0</div>
-            </div>
-            <div class="rounded-2xl bg-white/10 px-3 py-2">
-              <div class="text-[11px] text-indigo-200">本月總支出</div>
-              <div id="summary-expense" class="mt-0.5 text-base font-bold text-rose-300 tabular-nums">$0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 範例資料提示橫幅 -->
-        <div id="demo-banner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <p class="text-xs text-amber-900 leading-snug">
-            目前顯示範例帳目，方便預覽統計功能。
-          </p>
-          <button onclick="confirmClearDemo()" class="shrink-0 rounded-xl bg-amber-600 px-2.5 py-1.5 text-xs font-bold text-white active:scale-95 transition">
-            清空範例
-          </button>
-        </div>
-
-        <!-- 篩選與搜尋列 -->
-        <div class="flex items-center gap-2">
-          <div class="flex rounded-xl bg-white p-1 shadow-xs border border-slate-100 shrink-0">
-            <button onclick="setRecordFilter('all')" id="filter-all" class="rounded-lg px-2.5 py-1 text-xs font-semibold bg-indigo-600 text-white transition">全部</button>
-            <button onclick="setRecordFilter('expense')" id="filter-expense" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition">支出</button>
-            <button onclick="setRecordFilter('income')" id="filter-income" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition">收入</button>
-          </div>
-          <div class="relative flex-1 min-w-0">
-            <input id="record-search" type="text" oninput="renderRecords()" placeholder="搜尋分類或備註..." class="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-3 pr-7 text-xs text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- 每日帳目列表容器 -->
-        <div id="transaction-list" class="space-y-3"></div>
-      </section>
-
-      <!-- >>>>>>>>>>>>>>>> 分頁 2：統計分析 (每週 / 每月 / 每年) <<<<<<<<<<<<<<<< -->
-      <section id="view-stats" class="hidden space-y-3.5">
-
-        <!-- 週 / 月 / 年 切換器 -->
-        <div class="grid grid-cols-3 rounded-2xl bg-slate-200/80 p-1">
-          <button onclick="setStatsPeriod('week')" id="stats-tab-week" class="rounded-xl py-2 text-xs font-bold text-slate-600 transition">每週統計</button>
-          <button onclick="setStatsPeriod('month')" id="stats-tab-month" class="rounded-xl py-2 text-xs font-bold bg-white text-indigo-600 shadow-xs transition">每月統計</button>
-          <button onclick="setStatsPeriod('year')" id="stats-tab-year" class="rounded-xl py-2 text-xs font-bold text-slate-600 transition">每年統計</button>
-        </div>
-
-        <!-- 時間區間切換列 -->
-        <div class="flex items-center justify-between rounded-2xl bg-white px-3 py-2 shadow-xs border border-slate-100">
-          <button onclick="shiftStatsOffset(-1)" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition" aria-label="上一期">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <button onclick="resetStatsOffset()" id="stats-period-label" class="text-sm font-bold text-slate-800 px-2 py-1 rounded-xl hover:bg-slate-50">
-            2026年 12月
-          </button>
-          <button onclick="shiftStatsOffset(1)" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition" aria-label="下一期">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <!-- 區間數據摘要卡片 -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-100">
-            <div class="text-[11px] font-medium text-slate-400">區間總支出</div>
-            <div id="stat-total-expense" class="mt-1 text-lg font-extrabold text-rose-600 tabular-nums">$0</div>
-          </div>
-          <div class="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-100">
-            <div class="text-[11px] font-medium text-slate-400">區間總收入</div>
-            <div id="stat-total-income" class="mt-1 text-lg font-extrabold text-emerald-600 tabular-nums">$0</div>
-          </div>
-          <div class="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-100">
-            <div class="text-[11px] font-medium text-slate-400">區間淨結餘</div>
-            <div id="stat-net-balance" class="mt-1 text-base font-bold text-slate-800 tabular-nums">$0</div>
-          </div>
-          <div class="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-100">
-            <div class="text-[11px] font-medium text-slate-400">平均每日支出</div>
-            <div id="stat-daily-avg" class="mt-1 text-base font-bold text-indigo-600 tabular-nums">$0</div>
-          </div>
-        </div>
-
-        <!-- 趨勢長條圖 -->
-        <div class="rounded-3xl bg-white p-4 shadow-xs border border-slate-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">收支趨勢圖</h3>
-            <div class="flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-semibold">
-              <button onclick="setStatsChartType('expense')" id="chart-type-expense" class="rounded-lg bg-white px-2.5 py-1 text-rose-600 shadow-2xs">支出</button>
-              <button onclick="setStatsChartType('income')" id="chart-type-income" class="rounded-lg px-2.5 py-1 text-slate-500">收入</button>
-            </div>
-          </div>
-          <div id="stats-bar-chart" class="h-40 flex items-end gap-1 pt-4 pb-1 px-1"></div>
-        </div>
-
-        <!-- 分類佔比環形圖與排行榜 -->
-        <div class="rounded-3xl bg-white p-4 shadow-xs border border-slate-100 space-y-4">
-          <h3 id="stats-category-title" class="text-sm font-bold text-slate-800">支出分類佔比</h3>
-
-          <div id="stats-donut-container" class="flex flex-col items-center justify-center py-2"></div>
-
-          <div id="stats-category-list" class="space-y-3"></div>
-        </div>
-      </section>
-
-      <!-- >>>>>>>>>>>>>>>> 分頁 3：備份與設定 <<<<<<<<<<<<<<<< -->
-      <section id="view-backup" class="hidden space-y-3.5">
-
-        <!-- 預算與存檔狀態設定 -->
-        <div class="rounded-3xl bg-white p-4 shadow-xs border border-slate-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">每月預算與本機存檔</h3>
-            <span id="backup-record-count" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-600">0 筆紀錄</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="monthly-budget-input" class="text-xs font-medium text-slate-600 shrink-0">每月支出預算 ($)</label>
-            <input id="monthly-budget-input" type="number" inputmode="numeric" placeholder="例如 15000 (0為不限)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none" />
-            <button onclick="saveBudgetSetting()" class="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white active:scale-95 transition">
-              儲存
-            </button>
-          </div>
-          <p id="last-saved-time" class="text-[11px] text-slate-400">資料已自動儲存在此瀏覽器本機空間</p>
-        </div>
-
-        <!-- 跨 App 文字備份碼（解決 Gemini App 無法下載檔案） -->
-        <div class="rounded-3xl bg-white p-4 shadow-xs border border-slate-100 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-800">資料安全與跨裝置搬移</h3>
-            <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-              若在 Gemini App 內無法下載檔案，可直接複製下方備份碼，貼到手機 Safari 或 Chrome 開啟的網頁中還原。
-            </p>
-          </div>
-
-          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold text-indigo-950">剪貼簿備份碼（免下載）</div>
-                <div class="text-[11px] text-indigo-700/80">一鍵複製所有帳目資料</div>
-              </div>
-              <button onclick="copyBackupCode()" class="shrink-0 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-xs active:scale-95 transition">
-                複製備份碼
-              </button>
-            </div>
-
-            <div class="pt-2 border-t border-indigo-200/60 space-y-2">
-              <textarea id="paste-backup-input" rows="2" placeholder="在外部瀏覽器打開後，長按此處貼上備份碼..." class="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none break-all"></textarea>
-              <button onclick="restoreFromBackupCode()" class="w-full rounded-xl bg-white border border-indigo-300 py-2 text-xs font-bold text-indigo-700 active:bg-indigo-100 transition">
-                從貼上的備份碼還原資料
-              </button>
-            </div>
-          </div>
-
-          <!-- 檔案匯出 / 匯入（標準瀏覽器適用） -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="exportCSV()" class="rounded-2xl border border-slate-200 bg-slate-50 py-2.5 px-3 text-xs font-bold text-slate-700 active:bg-slate-100 transition">
-              匯出 Excel (CSV)
-            </button>
-            <button onclick="exportJSON()" class="rounded-2xl border border-slate-200 bg-slate-50 py-2.5 px-3 text-xs font-bold text-slate-700 active:bg-slate-100 transition">
-              下載 JSON 備份
-            </button>
-          </div>
-          <label class="block w-full cursor-pointer rounded-2xl border border-dashed border-slate-300 bg-white py-2.5 text-center text-xs font-semibold text-slate-600 hover:bg-slate-50">
-            匯入 JSON 備份檔還原
-            <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
-          </label>
-        </div>
-
-        <!-- 永久保存原始碼 -->
-        <div class="rounded-3xl border border-amber-200 bg-amber-50/80 p-4 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-bold text-amber-950">獨立保存為永久網頁</div>
-            <div class="mt-0.5 text-[11px] text-amber-800/80 leading-relaxed">
-              複製完整 HTML 程式碼，存成 .html 檔或部署到個人網頁空間，即可加入手機主畫面永久使用。
-            </div>
-          </div>
-          <button onclick="copyFullAppSource()" class="shrink-0 rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white shadow-xs active:scale-95 transition">
-            複製網頁碼
-          </button>
-        </div>
-
-        <!-- 危險操作區 -->
-        <div class="rounded-3xl bg-white p-4 shadow-xs border border-slate-100">
-          <button onclick="confirmResetAll()" class="w-full rounded-2xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-600 active:bg-rose-100 transition">
-            清空所有記帳資料
-          </button>
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== 底部固定導覽列 ==================== -->
-    <nav class="pb-safe fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-3 pt-1.5 z-20">
-      <div class="grid grid-cols-4 items-center gap-1">
-        <button onclick="switchTab('records')" id="nav-records" class="flex flex-col items-center justify-center rounded-2xl py-1.5 text-indigo-600 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          <span class="mt-0.5 text-[11px] font-bold">明細</span>
-        </button>
-
-        <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center rounded-2xl py-1.5 text-slate-400 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-          <span class="mt-0.5 text-[11px] font-bold">統計</span>
-        </button>
-
-        <button onclick="openAddModal('expense')" class="flex flex-col items-center justify-center rounded-2xl py-1 text-indigo-600 active:scale-95 transition">
-          <div class="flex h-9 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          </div>
-          <span class="mt-0.5 text-[11px] font-bold text-indigo-600">記帳</span>
-        </button>
-
-        <button onclick="switchTab('backup')" id="nav-backup" class="flex flex-col items-center justify-center rounded-2xl py-1.5 text-slate-400 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-          <span class="mt-0.5 text-[11px] font-bold">備份</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- ==================== 新增 / 編輯記帳彈窗 (含計算機鍵盤) ==================== -->
-    <div id="tx-modal" class="fixed inset-0 z-50 hidden flex-col justify-end bg-slate-900/50 backdrop-blur-xs">
-      <div class="mx-auto flex max-h-[94dvh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl animate-slide-up overflow-hidden">
-
-        <!-- 彈窗頂部 -->
-        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 shrink-0">
-          <button onclick="closeTxModal()" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-
-          <!-- 支出 / 收入切換 -->
-          <div class="flex rounded-xl bg-slate-100 p-1">
-            <button onclick="setModalType('expense')" id="modal-type-expense" class="rounded-lg bg-rose-500 px-4 py-1 text-xs font-bold text-white shadow-2xs transition">支出</button>
-            <button onclick="setModalType('income')" id="modal-type-income" class="rounded-lg px-4 py-1 text-xs font-bold text-slate-600 transition">收入</button>
-          </div>
-
-          <button id="modal-delete-btn" onclick="deleteCurrentTx()" class="invisible rounded-full p-1.5 text-rose-500 hover:bg-rose-50" aria-label="刪除">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-          </button>
-        </div>
-
-        <!-- 金額顯示欄 -->
-        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-100 flex items-center justify-between shrink-0">
-          <span class="text-xs font-semibold text-slate-400">金額 (TWD)</span>
-          <div class="text-right">
-            <div id="calc-expression" class="text-[11px] text-slate-400 h-4 tabular-nums"></div>
-            <div id="calc-display" class="text-2xl font-extrabold text-slate-900 tabular-nums">$0</div>
-          </div>
-        </div>
-
-        <!-- 分類選擇網格（可上下捲動） -->
-        <div class="flex-1 overflow-y-auto px-4 py-2.5">
-          <div id="modal-category-grid" class="grid grid-cols-4 gap-2"></div>
-        </div>
-
-        <!-- 日期、支付方式與備註列 -->
-        <div class="border-t border-slate-100 bg-white px-3 py-2 space-y-2 shrink-0">
-          <div class="grid grid-cols-2 gap-2">
-            <input id="tx-date" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none" />
-            <select id="tx-payment" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
-              <option value="現金">現金</option>
-              <option value="信用卡">信用卡</option>
-              <option value="行動支付">行動支付</option>
-              <option value="悠遊卡/一卡通">悠遊卡/一卡通</option>
-              <option value="銀行轉帳">銀行轉帳</option>
-            </select>
-          </div>
-          <input id="tx-note" type="text" placeholder="輸入備註說明（選填）..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none" />
-        </div>
-
-        <!-- 內建防誤觸計算機數字鍵盤 -->
-        <div class="pb-safe grid grid-cols-4 gap-1.5 bg-slate-100 p-2.5 shrink-0 select-none">
-          <button onclick="pressCalcKey('7')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">7</button>
-          <button onclick="pressCalcKey('8')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">8</button>
-          <button onclick="pressCalcKey('9')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">9</button>
-          <button onclick="pressCalcKey('BACK')" class="rounded-xl bg-slate-200 py-2.5 text-sm font-bold text-slate-700 active:bg-slate-300">⌫</button>
-
-          <button onclick="pressCalcKey('4')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">4</button>
-          <button onclick="pressCalcKey('5')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">5</button>
-          <button onclick="pressCalcKey('6')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">6</button>
-          <button onclick="pressCalcKey('+')" class="rounded-xl bg-indigo-100 py-2.5 text-base font-bold text-indigo-700 active:bg-indigo-200">+</button>
-
-          <button onclick="pressCalcKey('1')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">1</button>
-          <button onclick="pressCalcKey('2')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">2</button>
-          <button onclick="pressCalcKey('3')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">3</button>
-          <button onclick="pressCalcKey('-')" class="rounded-xl bg-indigo-100 py-2.5 text-base font-bold text-indigo-700 active:bg-indigo-200">-</button>
-
-          <button onclick="pressCalcKey('C')" class="rounded-xl bg-rose-100 py-2.5 text-xs font-bold text-rose-700 active:bg-rose-200">歸零</button>
-          <button onclick="pressCalcKey('0')" class="rounded-xl bg-white py-2.5 text-base font-bold text-slate-800 shadow-2xs active:bg-slate-200">0</button>
-          <button onclick="pressCalcKey('00')" class="rounded-xl bg-white py-2.5 text-sm font-bold text-slate-800 shadow-2xs active:bg-slate-200">00</button>
-          <button onclick="submitTxModal()" class="rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-sm active:bg-indigo-700">儲存</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 批量文字快速補登彈窗 ==================== -->
-    <div id="batch-modal" class="fixed inset-0 z-50 hidden flex-col justify-end bg-slate-900/50 backdrop-blur-xs">
-      <div class="mx-auto flex max-h-[88dvh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl animate-slide-up">
-        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 shrink-0">
-          <button onclick="closeBatchModal()" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-          <span class="text-sm font-bold text-slate-800">批量文字快速補登</span>
-          <span class="w-8"></span>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-4 space-y-3">
-          <p class="text-xs text-slate-500 leading-relaxed">
-            一行輸入一筆，系統會自動辨識<span class="font-semibold text-slate-700">分類、金額、支付方式與備註</span>，方便一次新增多筆消費：
-          </p>
-          <div class="rounded-2xl bg-slate-50 p-3 text-[11px] text-slate-500 space-y-1 border border-slate-100">
-            <div class="font-semibold text-slate-600">輸入範例：</div>
-            <div>早餐 85 行動支付 蛋餅加紅茶</div>
-            <div>午餐 140 現金</div>
-            <div>2026-12-06 晚餐 350 信用卡 朋友聚餐</div>
-            <div>薪資 48000 銀行轉帳</div>
-          </div>
-
-          <textarea id="batch-text-input" rows="6" placeholder="請在此輸入或貼上多行帳目..." class="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none leading-relaxed"></textarea>
-        </div>
-
-        <div class="p-4 pb-safe border-t border-slate-100 shrink-0">
-          <button onclick="processBatchImport()" class="w-full rounded-2xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md active:scale-98 transition">
-            自動辨識並全部匯入
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 自訂確認對話框 (取代 confirm) ==================== -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div class="w-full max-w-xs rounded-3xl bg-white p-5 shadow-2xl space-y-4">
-        <h3 id="confirm-title" class="text-base font-bold text-slate-900">確認操作</h3>
-        <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="closeConfirmModal()" class="rounded-2xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 active:bg-slate-200">取消</button>
-          <button id="confirm-ok-btn" class="rounded-2xl bg-rose-600 py-2.5 text-xs font-bold text-white active:bg-rose-700">確定</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 輕量提示吐司 (Toast) ==================== -->
-    <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
-      <div id="toast-text" class="rounded-full bg-slate-900/90 px-4 py-2 text-xs font-semibold text-white shadow-lg whitespace-nowrap">
-        已儲存
-      </div>
-    </div>
-
+<section id="v-backup" hidden>
+ <div class="c stk">
+  <div class="hh" style="margin:0"><h3>每月預算與本機存檔</h3><span class="bdg" id="bc" style="background:var(--s2);max-width:none">0 筆紀錄</span></div>
+  <div class="fl w"><label for="bud" class="lb" style="flex-basis:100%">每月支出預算 ($)</label><input id="bud" type="number" inputmode="numeric" placeholder="例如 15000（0 為不限）" style="flex:1"><button class="b pri" onclick="saveBudget()">儲存</button></div>
+  <p class="d" id="lst">資料已自動儲存在此瀏覽器本機空間</p>
+ </div>
+ <div class="c stk">
+  <div class="hh" style="margin:0"><div><h3>介面主題</h3><p class="d" id="tn">—</p></div><button class="b pri" onclick="openTheme()">切換主題</button></div>
+ </div>
+ <div class="c stk">
+  <div><h3>資料安全與跨裝置搬移</h3><p class="d" style="margin-top:4px">若無法下載檔案，可直接複製備份碼，貼到手機 Safari 或 Chrome 開啟的網頁中還原。</p></div>
+  <div class="sub">
+   <div class="hh" style="margin:0"><div><h3 style="font-size:12px">剪貼簿備份碼（免下載）</h3><p class="d">一鍵複製所有帳目資料</p></div><button class="b pri" onclick="copyBackup()">複製備份碼</button></div>
+   <textarea id="pb" rows="2" placeholder="在外部瀏覽器打開後，長按此處貼上備份碼…"></textarea>
+   <button class="b" onclick="restoreCode()">從貼上的備份碼還原資料</button>
   </div>
-
-  <script>
-    // ==================== 1. 分類與配色設定 ====================
-    const CATEGORIES = {
-      expense: [
-        { id: 'breakfast', name: '早餐', icon: '🥪', color: '#f59e0b', bg: '#fef3c7' },
-        { id: 'lunch', name: '午餐', icon: '🍱', color: '#ea580c', bg: '#ffedd5' },
-        { id: 'dinner', name: '晚餐', icon: '🍜', color: '#e11d48', bg: '#ffe4e6' },
-        { id: 'drinks', name: '飲料零食', icon: '🧋', color: '#8b5cf6', bg: '#ede9fe' },
-        { id: 'daily', name: '日用品', icon: '🧴', color: '#0284c7', bg: '#e0f2fe' },
-        { id: 'transport', name: '交通', icon: '🚇', color: '#2563eb', bg: '#dbeafe' },
-        { id: 'entertainment', name: '娛樂', icon: '🎬', color: '#d946ef', bg: '#fae8ff' },
-        { id: 'insurance', name: '保險', icon: '🛡️', color: '#0d9488', bg: '#ccfbf1' },
-        { id: 'medical', name: '醫療健康', icon: '💊', color: '#10b981', bg: '#d1fae5' },
-        { id: 'shopping', name: '服飾購物', icon: '🛍️', color: '#ec4899', bg: '#fce7f3' },
-        { id: 'housing', name: '居家水電', icon: '🏠', color: '#4f46e5', bg: '#e0e7ff' },
-        { id: 'other_exp', name: '其他支出', icon: '📦', color: '#64748b', bg: '#f1f5f9' }
-      ],
-      income: [
-        { id: 'salary', name: '薪資', icon: '💼', color: '#059669', bg: '#d1fae5' },
-        { id: 'bonus', name: '獎金', icon: '🧧', color: '#dc2626', bg: '#fee2e2' },
-        { id: 'investment', name: '投資理財', icon: '📈', color: '#2563eb', bg: '#dbeafe' },
-        { id: 'side', name: '副業兼職', icon: '💻', color: '#7c3aed', bg: '#ede9fe' },
-        { id: 'gift', name: '紅包禮金', icon: '🎁', color: '#d97706', bg: '#fef3c7' },
-        { id: 'other_inc', name: '其他收入', icon: '💰', color: '#0d9488', bg: '#ccfbf1' }
-      ]
-    };
-
-    const STORAGE_KEY = 'pocket_ledger_data_v2';
-
-    // ==================== 2. 應用程式狀態 ====================
-    let appState = {
-      transactions: [],
-      budget: 0,
-      isDemo: false
-    };
-
-    let currentTab = 'records';
-    let recordFilter = 'all';
-    let currentRecordDate = new Date(); // 控制明細頁面的年月
-
-    // 統計頁面狀態
-    let statsPeriod = 'month'; // 'week' | 'month' | 'year'
-    let statsOffset = 0;       // 0 = 本週/本月/今年, -1 = 上一期
-    let statsChartType = 'expense';
-
-    // 記帳彈窗狀態
-    let editingTxId = null;
-    let modalType = 'expense';
-    let modalCategory = 'breakfast';
-    let calcExpr = '0';
-
-    // ==================== 3. 本機自動存檔與載入 ====================
-    function formatLocalDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function createDemoTransactions() {
-      const now = new Date();
-      const d0 = formatLocalDate(now);
-      const d1 = formatLocalDate(new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - 1)));
-      const d2 = formatLocalDate(new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - 2)));
-      const d3 = formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 1));
-
-      return [
-        { id: 'demo-1', type: 'expense', category: 'breakfast', amount: 85, date: d0, payment: '行動支付', note: '總匯三明治＋冰美式' },
-        { id: 'demo-2', type: 'expense', category: 'lunch', amount: 135, date: d0, payment: '現金', note: '雞腿便當' },
-        { id: 'demo-3', type: 'expense', category: 'transport', amount: 1200, date: d1, payment: '信用卡', note: 'TPASS 通勤月票' },
-        { id: 'demo-4', type: 'expense', category: 'daily', amount: 340, date: d1, payment: '行動支付', note: '全聯採買日用品' },
-        { id: 'demo-5', type: 'expense', category: 'insurance', amount: 2850, date: d2, payment: '銀行轉帳', note: '醫療與意外險月繳' },
-        { id: 'demo-6', type: 'expense', category: 'entertainment', amount: 420, date: d2, payment: '信用卡', note: '週末看電影' },
-        { id: 'demo-7', type: 'income', category: 'salary', amount: 48000, date: d3, payment: '銀行轉帳', note: '本月薪資入帳' }
-      ];
-    }
-
-    function loadAppState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.transactions)) {
-            appState.transactions = parsed.transactions;
-            appState.budget = Number(parsed.budget) || 0;
-            appState.isDemo = Boolean(parsed.isDemo);
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('讀取本機存檔失敗:', e);
-      }
-      // 初次開啟載入範例帳目，方便體驗圖表
-      appState = {
-        transactions: createDemoTransactions(),
-        budget: 20000,
-        isDemo: true
-      };
-      saveAppState();
-    }
-
-    function saveAppState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const statusEl = document.getElementById('autosave-status');
-        if (statusEl) statusEl.textContent = `已自動存檔 (${nowStr})`;
-        const savedTimeEl = document.getElementById('last-saved-time');
-        if (savedTimeEl) savedTimeEl.textContent = `最後自動存檔時間：${nowStr}`;
-      } catch (e) {
-        showToast('本機儲存空間不足，請匯出備份');
-      }
-    }
-
-    function getCategoryInfo(type, catId) {
-      const list = CATEGORIES[type] || CATEGORIES.expense;
-      return list.find(c => c.id === catId) || list[list.length - 1];
-    }
-
-    function formatMoney(num) {
-      const val = Math.round(Number(num) || 0);
-      return '$' + val.toLocaleString('zh-TW');
-    }
-
-    // ==================== 4. 導覽分頁切換 ====================
-    function switchTab(tab) {
-      currentTab = tab;
-      ['records', 'stats', 'backup'].forEach(t => {
-        const viewEl = document.getElementById(`view-${t}`);
-        const navEl = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          viewEl.classList.remove('hidden');
-          navEl.classList.remove('text-slate-400');
-          navEl.classList.add('text-indigo-600');
-        } else {
-          viewEl.classList.add('hidden');
-          navEl.classList.remove('text-indigo-600');
-          navEl.classList.add('text-slate-400');
-        }
-      });
-
-      if (tab === 'records') renderRecords();
-      if (tab === 'stats') renderStats();
-      if (tab === 'backup') renderBackupInfo();
-    }
-
-    // ==================== 5. 明細分頁渲染 ====================
-    function changeRecordMonth(delta) {
-      currentRecordDate = new Date(currentRecordDate.getFullYear(), currentRecordDate.getMonth() + delta, 1);
-      renderRecords();
-    }
-
-    function resetRecordMonthToToday() {
-      currentRecordDate = new Date();
-      renderRecords();
-    }
-
-    function setRecordFilter(filter) {
-      recordFilter = filter;
-      ['all', 'expense', 'income'].forEach(f => {
-        const btn = document.getElementById(`filter-${f}`);
-        if (f === filter) {
-          btn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold bg-indigo-600 text-white transition';
-        } else {
-          btn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition';
-        }
-      });
-      renderRecords();
-    }
-
-    function renderRecords() {
-      const year = currentRecordDate.getFullYear();
-      const month = currentRecordDate.getMonth() + 1;
-      const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
-
-      document.getElementById('record-month-label').textContent = `${year}年 ${month}月`;
-
-      // 範例橫幅顯示控制
-      const demoBanner = document.getElementById('demo-banner');
-      if (appState.isDemo && appState.transactions.length > 0) {
-        demoBanner.classList.remove('hidden');
-      } else {
-        demoBanner.classList.add('hidden');
-      }
-
-      // 計算當月總收支
-      const monthTxs = appState.transactions.filter(tx => tx.date && tx.date.startsWith(monthPrefix));
-      let totalIncome = 0;
-      let totalExpense = 0;
-      monthTxs.forEach(tx => {
-        if (tx.type === 'income') totalIncome += Number(tx.amount) || 0;
-        else totalExpense += Number(tx.amount) || 0;
-      });
-
-      const balance = totalIncome - totalExpense;
-      document.getElementById('summary-balance').textContent = (balance < 0 ? '-' : '') + formatMoney(Math.abs(balance));
-      document.getElementById('summary-income').textContent = formatMoney(totalIncome);
-      document.getElementById('summary-expense').textContent = formatMoney(totalExpense);
-
-      // 預算進度條
-      const budgetBadge = document.getElementById('budget-badge');
-      const budgetBarWrap = document.getElementById('budget-bar-wrapper');
-      const budgetBarFill = document.getElementById('budget-bar-fill');
-
-      if (appState.budget > 0) {
-        const remain = appState.budget - totalExpense;
-        const pct = Math.min(100, Math.round((totalExpense / appState.budget) * 100));
-        budgetBadge.textContent = remain >= 0 ? `剩餘預算 ${formatMoney(remain)}` : `超支 ${formatMoney(Math.abs(remain))}`;
-        budgetBarWrap.classList.remove('hidden');
-        budgetBarFill.style.width = `${pct}%`;
-        budgetBarFill.className = `h-full rounded-full transition-all duration-300 ${pct >= 90 ? 'bg-rose-400' : pct >= 70 ? 'bg-amber-300' : 'bg-emerald-400'}`;
-      } else {
-        budgetBadge.textContent = '預算未設定';
-        budgetBarWrap.classList.add('hidden');
-      }
-
-      // 篩選搜尋關鍵字與收支類型
-      const keyword = (document.getElementById('record-search').value || '').trim().toLowerCase();
-      const filteredTxs = monthTxs.filter(tx => {
-        if (recordFilter !== 'all' && tx.type !== recordFilter) return false;
-        if (!keyword) return true;
-        const cat = getCategoryInfo(tx.type, tx.category);
-        return (
-          cat.name.toLowerCase().includes(keyword) ||
-          (tx.note || '').toLowerCase().includes(keyword) ||
-          (tx.payment || '').toLowerCase().includes(keyword)
-        );
-      });
-
-      // 依日期分組
-      const listEl = document.getElementById('transaction-list');
-      if (filteredTxs.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-3xl bg-white p-8 text-center border border-slate-100 shadow-2xs">
-            <div class="text-3xl mb-2">📝</div>
-            <div class="text-sm font-bold text-slate-700">本月尚無符合的紀錄</div>
-            <p class="mt-1 text-xs text-slate-400">點擊下方「記帳」按鈕或上方「批量補登」開始記錄</p>
-          </div>
-        `;
-        return;
-      }
-
-      const grouped = {};
-      filteredTxs.forEach(tx => {
-        if (!grouped[tx.date]) grouped[tx.date] = [];
-        grouped[tx.date].push(tx);
-      });
-
-      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-      const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-
-      listEl.innerHTML = sortedDates.map(dateStr => {
-        const items = grouped[dateStr];
-        const parts = dateStr.split('-');
-        const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        const dayLabel = `${Number(parts[1])}月${Number(parts[2])}日 ${weekNames[dObj.getDay()] || ''}`;
-
-        let dayExp = 0;
-        let dayInc = 0;
-        items.forEach(i => {
-          if (i.type === 'income') dayInc += Number(i.amount) || 0;
-          else dayExp += Number(i.amount) || 0;
-        });
-
-        const subParts = [];
-        if (dayExp > 0) subParts.push(`支 ${formatMoney(dayExp)}`);
-        if (dayInc > 0) subParts.push(`收 ${formatMoney(dayInc)}`);
-
-        const itemsHtml = items.map(tx => {
-          const cat = getCategoryInfo(tx.type, tx.category);
-          const isInc = tx.type === 'income';
-          return `
-            <div onclick="openEditModal('${tx.id}')" class="flex items-center justify-between gap-3 px-4 py-3 active:bg-slate-50 cursor-pointer transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg" style="background-color: ${cat.bg}">
-                  ${cat.icon}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-bold text-slate-800 truncate">${cat.name}</span>
-                    <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 shrink-0">${tx.payment || '現金'}</span>
-                  </div>
-                  <div class="text-xs text-slate-400 truncate mt-0.5">${tx.note ? escapeHtml(tx.note) : '點擊編輯明細'}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-extrabold tabular-nums ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
-                  ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="rounded-3xl bg-white shadow-2xs border border-slate-100 overflow-hidden">
-            <div class="flex items-center justify-between bg-slate-50/80 px-4 py-2 border-b border-slate-100 text-[11px] font-semibold text-slate-500">
-              <span>${dayLabel}</span>
-              <span class="tabular-nums">${subParts.join(' · ')}</span>
-            </div>
-            <div class="divide-y divide-slate-100">
-              ${itemsHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // ==================== 6. 統計分析 (每週 / 每月 / 每年) ====================
-    function setStatsPeriod(period) {
-      statsPeriod = period;
-      statsOffset = 0;
-      ['week', 'month', 'year'].forEach(p => {
-        const btn = document.getElementById(`stats-tab-${p}`);
-        if (p === period) {
-          btn.className = 'rounded-xl py-2 text-xs font-bold bg-white text-indigo-600 shadow-xs transition';
-        } else {
-          btn.className = 'rounded-xl py-2 text-xs font-bold text-slate-600 transition';
-        }
-      });
-      renderStats();
-    }
-
-    function shiftStatsOffset(delta) {
-      statsOffset += delta;
-      renderStats();
-    }
-
-    function resetStatsOffset() {
-      statsOffset = 0;
-      renderStats();
-    }
-
-    function setStatsChartType(type) {
-      statsChartType = type;
-      const expBtn = document.getElementById('chart-type-expense');
-      const incBtn = document.getElementById('chart-type-income');
-      if (type === 'expense') {
-        expBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-rose-600 shadow-2xs';
-        incBtn.className = 'rounded-lg px-2.5 py-1 text-slate-500';
-      } else {
-        incBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-emerald-600 shadow-2xs';
-        expBtn.className = 'rounded-lg px-2.5 py-1 text-slate-500';
-      }
-      renderStats();
-    }
-
-    function getStatsDateRange() {
-      const now = new Date();
-      if (statsPeriod === 'week') {
-        // 以週一為每週第一天
-        const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
-        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (dayOfWeek - 1) + statsOffset * 7);
-        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-        const label = `${monday.getMonth() + 1}/${monday.getDate()} - ${sunday.getMonth() + 1}/${sunday.getDate()}`;
-        return {
-          startStr: formatLocalDate(monday),
-          endStr: formatLocalDate(sunday),
-          label,
-          daysCount: 7,
-          startObj: monday
-        };
-      } else if (statsPeriod === 'month') {
-        const target = new Date(now.getFullYear(), now.getMonth() + statsOffset, 1);
-        const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0);
-        return {
-          startStr: formatLocalDate(target),
-          endStr: formatLocalDate(lastDay),
-          label: `${target.getFullYear()}年 ${target.getMonth() + 1}月`,
-          daysCount: lastDay.getDate(),
-          startObj: target
-        };
-      } else {
-        const targetYear = now.getFullYear() + statsOffset;
-        return {
-          startStr: `${targetYear}-01-01`,
-          endStr: `${targetYear}-12-31`,
-          label: `${targetYear}年 全年`,
-          daysCount: 365,
-          startObj: new Date(targetYear, 0, 1)
-        };
-      }
-    }
-
-    function renderStats() {
-      const range = getStatsDateRange();
-      document.getElementById('stats-period-label').textContent = range.label;
-
-      const periodTxs = appState.transactions.filter(tx => tx.date >= range.startStr && tx.date <= range.endStr);
-
-      let totalExp = 0;
-      let totalInc = 0;
-      periodTxs.forEach(tx => {
-        if (tx.type === 'income') totalInc += Number(tx.amount) || 0;
-        else totalExp += Number(tx.amount) || 0;
-      });
-
-      const net = totalInc - totalExp;
-      const dailyAvg = Math.round(totalExp / Math.max(1, range.daysCount));
-
-      document.getElementById('stat-total-expense').textContent = formatMoney(totalExp);
-      document.getElementById('stat-total-income').textContent = formatMoney(totalInc);
-      document.getElementById('stat-net-balance').textContent = (net < 0 ? '-' : '') + formatMoney(Math.abs(net));
-      document.getElementById('stat-daily-avg').textContent = formatMoney(dailyAvg);
-
-      // 1. 趨勢長條圖資料準備
-      const buckets = [];
-      if (statsPeriod === 'week') {
-        const weekLabels = ['一', '二', '三', '四', '五', '六', '日'];
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(range.startObj.getFullYear(), range.startObj.getMonth(), range.startObj.getDate() + i);
-          const dStr = formatLocalDate(d);
-          const sum = periodTxs
-            .filter(tx => tx.type === statsChartType && tx.date === dStr)
-            .reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
-          buckets.push({ label: weekLabels[i], value: sum });
-        }
-      } else if (statsPeriod === 'month') {
-        // 將一個月分為 5 個區段或每日（為了手機螢幕不擁擠，用每5天一組共6組，或顯示關鍵日期標籤）
-        const totalDays = range.daysCount;
-        for (let day = 1; day <= totalDays; day++) {
-          const dStr = `${range.startStr.slice(0, 8)}${String(day).padStart(2, '0')}`;
-          const sum = periodTxs
-            .filter(tx => tx.type === statsChartType && tx.date === dStr)
-            .reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
-          const showLbl = (day === 1 || day % 5 === 0) ? String(day) : '';
-          buckets.push({ label: showLbl, value: sum });
-        }
-      } else {
-        const yearNum = range.startObj.getFullYear();
-        for (let m = 1; m <= 12; m++) {
-          const mPrefix = `${yearNum}-${String(m).padStart(2, '0')}`;
-          const sum = periodTxs
-            .filter(tx => tx.type === statsChartType && tx.date.startsWith(mPrefix))
-            .reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
-          buckets.push({ label: `${m}月`, value: sum });
-        }
-      }
-
-      const maxVal = Math.max(1, ...buckets.map(b => b.value));
-      const barColor = statsChartType === 'expense' ? 'bg-rose-500' : 'bg-emerald-500';
-      const barChartEl = document.getElementById('stats-bar-chart');
-
-      barChartEl.innerHTML = buckets.map(b => {
-        const heightPct = b.value > 0 ? Math.max(8, Math.round((b.value / maxVal) * 100)) : 4;
-        const opacityClass = b.value > 0 ? barColor : 'bg-slate-100';
-        return `
-          <div class="flex-1 flex flex-col items-center justify-end h-full min-w-0">
-            <div class="w-full max-w-[18px] rounded-t-md ${opacityClass} transition-all duration-300" style="height: ${heightPct}%" title="${formatMoney(b.value)}"></div>
-            <span class="mt-1.5 text-[9px] font-medium text-slate-400 h-3 leading-none">${b.label}</span>
-          </div>
-        `;
-      }).join('');
-
-      // 2. 分類佔比環形圖與排行榜
-      document.getElementById('stats-category-title').textContent =
-        statsChartType === 'expense' ? '支出分類佔比' : '收入分類佔比';
-
-      const targetTxs = periodTxs.filter(tx => tx.type === statsChartType);
-      const totalTarget = targetTxs.reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
-
-      const catMap = {};
-      targetTxs.forEach(tx => {
-        catMap[tx.category] = (catMap[tx.category] || 0) + (Number(tx.amount) || 0);
-      });
-
-      const ranked = Object.keys(catMap)
-        .map(catId => ({
-          info: getCategoryInfo(statsChartType, catId),
-          amount: catMap[catId],
-          pct: totalTarget > 0 ? Math.round((catMap[catId] / totalTarget) * 100) : 0
-        }))
-        .sort((a, b) => b.amount - a.amount);
-
-      const donutEl = document.getElementById('stats-donut-container');
-      const listEl = document.getElementById('stats-category-list');
-
-      if (ranked.length === 0) {
-        donutEl.innerHTML = `<div class="py-6 text-xs text-slate-400">此期間尚無${statsChartType === 'expense' ? '支出' : '收入'}紀錄</div>`;
-        listEl.innerHTML = '';
-        return;
-      }
-
-      // 純 SVG 環形圖
-      const radius = 52;
-      const circumference = 2 * Math.PI * radius;
-      let cumulativePct = 0;
-
-      const segmentsSvg = ranked.map(item => {
-        const ratio = item.amount / totalTarget;
-        const dashArray = `${ratio * circumference} ${circumference}`;
-        const dashOffset = -cumulativePct * circumference;
-        cumulativePct += ratio;
-        return `
-          <circle
-            cx="70" cy="70" r="${radius}"
-            fill="transparent"
-            stroke="${item.info.color}"
-            stroke-width="18"
-            stroke-dasharray="${dashArray}"
-            stroke-dashoffset="${dashOffset}"
-            transform="rotate(-90 70 70)"
-          />
-        `;
-      }).join('');
-
-      donutEl.innerHTML = `
-        <div class="relative flex items-center justify-center">
-          <svg width="140" height="140" viewBox="0 0 140 140">
-            <circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="#f1f5f9" stroke-width="18" />
-            ${segmentsSvg}
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-            <span class="text-[10px] font-medium text-slate-400">總計</span>
-            <span class="text-sm font-extrabold text-slate-800 tabular-nums">${formatMoney(totalTarget)}</span>
-          </div>
-        </div>
-      `;
-
-      listEl.innerHTML = ranked.map(item => `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2">
-              <span class="flex h-7 w-7 items-center justify-center rounded-xl text-sm" style="background-color: ${item.info.bg}">${item.info.icon}</span>
-              <span class="font-bold text-slate-800">${item.info.name}</span>
-              <span class="text-[11px] font-semibold text-slate-400">${item.pct}%</span>
-            </div>
-            <span class="font-extrabold text-slate-800 tabular-nums">${formatMoney(item.amount)}</span>
-          </div>
-          <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(3, item.pct)}%; background-color: ${item.info.color}"></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ==================== 7. 新增 / 編輯記帳彈窗與計算機 ====================
-    function openAddModal(defaultType = 'expense') {
-      editingTxId = null;
-      document.getElementById('modal-delete-btn').classList.add('invisible');
-      document.getElementById('tx-date').value = formatLocalDate(new Date());
-      document.getElementById('tx-payment').value = '現金';
-      document.getElementById('tx-note').value = '';
-      calcExpr = '0';
-      updateCalcDisplay();
-      setModalType(defaultType);
-
-      const modal = document.getElementById('tx-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function openEditModal(txId) {
-      const tx = appState.transactions.find(t => t.id === txId);
-      if (!tx) return;
-
-      editingTxId = tx.id;
-      document.getElementById('modal-delete-btn').classList.remove('invisible');
-      document.getElementById('tx-date').value = tx.date;
-      document.getElementById('tx-payment').value = tx.payment || '現金';
-      document.getElementById('tx-note').value = tx.note || '';
-      calcExpr = String(tx.amount);
-      updateCalcDisplay();
-      setModalType(tx.type, tx.category);
-
-      const modal = document.getElementById('tx-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeTxModal() {
-      const modal = document.getElementById('tx-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function setModalType(type, selectedCatId = null) {
-      modalType = type;
-      const expBtn = document.getElementById('modal-type-expense');
-      const incBtn = document.getElementById('modal-type-income');
-
-      if (type === 'expense') {
-        expBtn.className = 'rounded-lg bg-rose-500 px-4 py-1 text-xs font-bold text-white shadow-2xs transition';
-        incBtn.className = 'rounded-lg px-4 py-1 text-xs font-bold text-slate-600 transition';
-      } else {
-        incBtn.className = 'rounded-lg bg-emerald-600 px-4 py-1 text-xs font-bold text-white shadow-2xs transition';
-        expBtn.className = 'rounded-lg px-4 py-1 text-xs font-bold text-slate-600 transition';
-      }
-
-      const list = CATEGORIES[type];
-      modalCategory = selectedCatId && list.some(c => c.id === selectedCatId) ? selectedCatId : list[0].id;
-      renderModalCategories();
-    }
-
-    function renderModalCategories() {
-      const list = CATEGORIES[modalType];
-      const grid = document.getElementById('modal-category-grid');
-      grid.innerHTML = list.map(cat => {
-        const isSelected = cat.id === modalCategory;
-        const ringClass = isSelected
-          ? 'ring-2 ring-indigo-600 bg-indigo-50/70'
-          : 'bg-slate-50/70 hover:bg-slate-100';
-        return `
-          <button type="button" onclick="selectModalCategory('${cat.id}')" class="flex flex-col items-center justify-center rounded-2xl p-2 ${ringClass} transition">
-            <span class="text-xl mb-1">${cat.icon}</span>
-            <span class="text-[11px] font-semibold ${isSelected ? 'text-indigo-700' : 'text-slate-600'} truncate w-full text-center">${cat.name}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectModalCategory(catId) {
-      modalCategory = catId;
-      renderModalCategories();
-    }
-
-    function evaluateCalcExpression(expr) {
-      // 安全計算加減法算式
-      const sanitized = expr.replace(/[^0-9+-]/g, '');
-      if (!sanitized) return 0;
-      const tokens = sanitized.match(/[+-]?\d+/g);
-      if (!tokens) return 0;
-      const total = tokens.reduce((sum, token) => sum + Number(token), 0);
-      return Math.max(0, Math.round(total));
-    }
-
-    function updateCalcDisplay() {
-      const hasOperator = /[+-]/.test(calcExpr.slice(1));
-      const exprEl = document.getElementById('calc-expression');
-      const dispEl = document.getElementById('calc-display');
-
-      if (hasOperator) {
-        exprEl.textContent = calcExpr;
-        dispEl.textContent = formatMoney(evaluateCalcExpression(calcExpr));
-      } else {
-        exprEl.textContent = '';
-        dispEl.textContent = formatMoney(Number(calcExpr) || 0);
-      }
-    }
-
-    function pressCalcKey(key) {
-      if (key === 'C') {
-        calcExpr = '0';
-      } else if (key === 'BACK') {
-        calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : '0';
-      } else if (key === '+' || key === '-') {
-        if (/[+-]$/.test(calcExpr)) {
-          calcExpr = calcExpr.slice(0, -1) + key;
-        } else {
-          calcExpr += key;
-        }
-      } else {
-        if (calcExpr === '0') {
-          calcExpr = key === '00' ? '0' : key;
-        } else if (/[+-]0$/.test(calcExpr)) {
-          calcExpr = calcExpr.slice(0, -1) + (key === '00' ? '0' : key);
-        } else if (calcExpr.length < 15) {
-          calcExpr += key;
-        }
-      }
-      updateCalcDisplay();
-    }
-
-    function submitTxModal() {
-      const amount = evaluateCalcExpression(calcExpr);
-      if (amount <= 0) {
-        showToast('請輸入大於 0 的金額');
-        return;
-      }
-
-      const dateVal = document.getElementById('tx-date').value || formatLocalDate(new Date());
-      const paymentVal = document.getElementById('tx-payment').value || '現金';
-      const noteVal = document.getElementById('tx-note').value.trim();
-
-      if (editingTxId) {
-        const idx = appState.transactions.findIndex(t => t.id === editingTxId);
-        if (idx !== -1) {
-          appState.transactions[idx] = {
-            ...appState.transactions[idx],
-            type: modalType,
-            category: modalCategory,
-            amount,
-            date: dateVal,
-            payment: paymentVal,
-            note: noteVal
-          };
-        }
-        showToast('已更新帳目');
-      } else {
-        appState.transactions.unshift({
-          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          type: modalType,
-          category: modalCategory,
-          amount,
-          date: dateVal,
-          payment: paymentVal,
-          note: noteVal
-        });
-        appState.isDemo = false;
-        showToast('已新增並自動存檔');
-      }
-
-      saveAppState();
-      closeTxModal();
-      // 切換顯示月份到剛記帳的月份
-      const p = dateVal.split('-');
-      if (p.length === 3) {
-        currentRecordDate = new Date(Number(p[0]), Number(p[1]) - 1, 1);
-      }
-      if (currentTab === 'records') renderRecords();
-      if (currentTab === 'stats') renderStats();
-    }
-
-    function deleteCurrentTx() {
-      if (!editingTxId) return;
-      appState.transactions = appState.transactions.filter(t => t.id !== editingTxId);
-      saveAppState();
-      closeTxModal();
-      showToast('已刪除該筆帳目');
-      if (currentTab === 'records') renderRecords();
-      if (currentTab === 'stats') renderStats();
-    }
-
-    // ==================== 8. 備份、匯出匯入與設定 ====================
-    function renderBackupInfo() {
-      document.getElementById('backup-record-count').textContent = `${appState.transactions.length} 筆紀錄`;
-      document.getElementById('monthly-budget-input').value = appState.budget > 0 ? appState.budget : '';
-    }
-
-    function saveBudgetSetting() {
-      const val = Math.max(0, Math.round(Number(document.getElementById('monthly-budget-input').value) || 0));
-      appState.budget = val;
-      saveAppState();
-      showToast(val > 0 ? `已設定每月預算 ${formatMoney(val)}` : '已取消每月預算上限');
-    }
-
-    function copyTextToClipboard(text, successMsg) {
-      const tempArea = document.createElement('textarea');
-      tempArea.value = text;
-      tempArea.setAttribute('readonly', '');
-      tempArea.style.position = 'fixed';
-      tempArea.style.opacity = '0';
-      document.body.appendChild(tempArea);
-      tempArea.focus();
-      tempArea.select();
-      tempArea.setSelectionRange(0, text.length);
-
-      try {
-        const ok = document.execCommand('copy');
-        showToast(ok ? successMsg : '複製失敗，請手動選取複製');
-      } catch (e) {
-        showToast('瀏覽器限制無法自動複製');
-      }
-      document.body.removeChild(tempArea);
-    }
-
-    function copyBackupCode() {
-      const payload = JSON.stringify({
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        budget: appState.budget,
-        transactions: appState.transactions
-      });
-      copyTextToClipboard(payload, `已複製備份碼（共 ${appState.transactions.length} 筆）`);
-    }
-
-    function restoreFromBackupCode() {
-      const raw = document.getElementById('paste-backup-input').value.trim();
-      if (!raw) {
-        showToast('請先貼上備份碼');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.transactions)) {
-          throw new Error('格式錯誤');
-        }
-        appState.transactions = parsed.transactions;
-        appState.budget = Number(parsed.budget) || appState.budget;
-        appState.isDemo = false;
-        saveAppState();
-        document.getElementById('paste-backup-input').value = '';
-        renderBackupInfo();
-        showToast(`成功還原 ${appState.transactions.length} 筆帳目！`);
-      } catch (e) {
-        showToast('備份碼格式不正確，請確認是否完整貼上');
-      }
-    }
-
-    function exportCSV() {
-      if (appState.transactions.length === 0) {
-        showToast('目前沒有可匯出的資料');
-        return;
-      }
-      const header = ['日期', '收支類型', '分類', '金額', '支付方式', '備註'];
-      const rows = appState.transactions.map(tx => {
-        const cat = getCategoryInfo(tx.type, tx.category);
-        return [
-          tx.date,
-          tx.type === 'income' ? '收入' : '支出',
-          cat.name,
-          tx.amount,
-          tx.payment || '現金',
-          `"${(tx.note || '').replace(/"/g, '""')}"`
-        ].join(',');
-      });
-
-      const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      triggerDownload(csvContent, `記帳明細_${formatLocalDate(new Date())}.csv`, 'text/csv;charset=utf-8;');
-    }
-
-    function exportJSON() {
-      const jsonContent = JSON.stringify({
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        budget: appState.budget,
-        transactions: appState.transactions
-      }, null, 2);
-      triggerDownload(jsonContent, `記帳備份_${formatLocalDate(new Date())}.json`, 'application/json');
-    }
-
-    function triggerDownload(content, filename, mimeType) {
-      try {
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(`已開始下載 ${filename}`);
-      } catch (e) {
-        showToast('目前環境不支援下載，請改用「複製備份碼」');
-      }
-    }
-
-    function importJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.transactions)) {
-            throw new Error('無效的 JSON 結構');
-          }
-          appState.transactions = parsed.transactions;
-          appState.budget = Number(parsed.budget) || appState.budget;
-          appState.isDemo = false;
-          saveAppState();
-          renderBackupInfo();
-          showToast(`成功匯入 ${appState.transactions.length} 筆紀錄！`);
-        } catch (err) {
-          showToast('檔案格式錯誤，無法還原');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function copyFullAppSource() {
-      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      copyTextToClipboard(fullHtml, '已複製完整網頁原始碼！');
-    }
-
-    // ==================== 9. 批量文字快速補登 ====================
-    function openBatchModal() {
-      document.getElementById('batch-text-input').value = '';
-      const modal = document.getElementById('batch-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBatchModal() {
-      const modal = document.getElementById('batch-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function detectCategoryFromText(text) {
-      const rules = [
-        { type: 'income', id: 'salary', keys: ['薪資', '薪水', '月薪'] },
-        { type: 'income', id: 'bonus', keys: ['獎金', '年終', '分紅'] },
-        { type: 'income', id: 'investment', keys: ['投資', '股息', '利息', '配息'] },
-        { type: 'income', id: 'side', keys: ['副業', '兼職', '接案'] },
-        { type: 'income', id: 'gift', keys: ['紅包', '零用', '中獎'] },
-        { type: 'income', id: 'other_inc', keys: ['收入', '入帳', '退款'] },
-        { type: 'expense', id: 'breakfast', keys: ['早餐', '早點', '蛋餅', '三明治'] },
-        { type: 'expense', id: 'lunch', keys: ['午餐', '中餐', '便當'] },
-        { type: 'expense', id: 'dinner', keys: ['晚餐', '宵夜', '聚餐'] },
-        { type: 'expense', id: 'drinks', keys: ['飲料', '咖啡', '手搖', '零食', '下午茶', '珍奶'] },
-        { type: 'expense', id: 'daily', keys: ['日用', '全聯', '家樂福', '超商', '生活', '衛生紙'] },
-        { type: 'expense', id: 'transport', keys: ['交通', '捷運', '公車', '高鐵', '台鐵', '加油', '停車', '計程車', 'Uber', '悠遊卡'] },
-        { type: 'expense', id: 'entertainment', keys: ['娛樂', '電影', '遊戲', '唱歌', 'KTV', '旅遊'] },
-        { type: 'expense', id: 'insurance', keys: ['保險', '保費'] },
-        { type: 'expense', id: 'medical', keys: ['醫療', '看病', '掛號', '藥局', '牙醫'] },
-        { type: 'expense', id: 'shopping', keys: ['服飾', '購物', '衣服', '鞋子', '網購', '蝦皮'] },
-        { type: 'expense', id: 'housing', keys: ['房租', '水電', '電費', '水費', '瓦斯', '網路', '電信', '手機費'] }
-      ];
-
-      for (const rule of rules) {
-        if (rule.keys.some(k => text.includes(k))) {
-          return { type: rule.type, category: rule.id };
-        }
-      }
-      return { type: 'expense', category: 'other_exp' };
-    }
-
-    function detectPaymentFromText(text) {
-      if (/信用卡|刷卡/.test(text)) return '信用卡';
-      if (/行動支付|Line\s*Pay|街口|Apple\s*Pay|全支付|台灣Pay/i.test(text)) return '行動支付';
-      if (/悠遊卡|一卡通|icash/i.test(text)) return '悠遊卡/一卡通';
-      if (/轉帳|匯款|網銀/.test(text)) return '銀行轉帳';
-      return '現金';
-    }
-
-    function processBatchImport() {
-      const raw = document.getElementById('batch-text-input').value.trim();
-      if (!raw) {
-        showToast('請先輸入至少一筆帳目');
-        return;
-      }
-
-      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const todayStr = formatLocalDate(new Date());
-      let addedCount = 0;
-
-      lines.forEach((line, idx) => {
-        let working = line;
-
-        let dateStr = todayStr;
-        const dateMatch = working.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        if (dateMatch) {
-          dateStr = `${dateMatch[1]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
-          working = working.replace(dateMatch[0], ' ').trim();
-        }
-
-        const numMatch = working.match(/(\d+(?:\.\d+)?)/);
-        if (!numMatch) return;
-        const amount = Math.round(Number(numMatch[1]));
-        if (amount <= 0) return;
-        working = working.replace(numMatch[0], ' ').trim();
-
-        const { type, category } = detectCategoryFromText(working);
-        const payment = detectPaymentFromText(working);
-        const note = working.replace(/\s+/g, ' ').trim();
-
-        appState.transactions.unshift({
-          id: 'tx-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
-          type,
-          category,
-          amount,
-          date: dateStr,
-          payment,
-          note
-        });
-        addedCount++;
-      });
-
-      if (addedCount === 0) {
-        showToast('未能辨識出有效金額，請確認格式');
-        return;
-      }
-
-      appState.isDemo = false;
-      saveAppState();
-      closeBatchModal();
-      switchTab('records');
-      showToast(`成功批量補登 ${addedCount} 筆帳目！`);
-    }
-
-    // ==================== 10. 自訂確認框與 Toast 提示 ====================
-    function showConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.onclick = () => {
-        closeConfirmModal();
-        onConfirm();
-      };
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function confirmClearDemo() {
-      showConfirmModal('清空範例資料', '確定要移除預設的範例帳目，開始建立你自己的空白記帳本嗎？', () => {
-        appState.transactions = [];
-        appState.isDemo = false;
-        saveAppState();
-        renderRecords();
-        showToast('已清空範例資料');
-      });
-    }
-
-    function confirmResetAll() {
-      showConfirmModal('清空所有資料', '此動作會刪除本機內所有的收支紀錄（建議先複製備份碼），確定要清空嗎？', () => {
-        appState.transactions = [];
-        appState.isDemo = false;
-        saveAppState();
-        renderBackupInfo();
-        showToast('已清空所有記帳資料');
-      });
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const toastEl = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = msg;
-      toastEl.classList.remove('opacity-0');
-      toastEl.classList.add('opacity-100');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('opacity-100');
-        toastEl.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    // ==================== 11. 啟動初始化 ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAppState();
-      switchTab('records');
-    });
-  </script>
+  <div class="g2"><button class="b" onclick="exportCSV()">匯出 Excel (CSV)</button><button class="b" onclick="exportJSON()">下載 JSON 備份</button></div>
+  <label class="b" style="border-style:dashed">匯入 JSON 備份檔還原<input type="file" accept=".json,application/json" onchange="importJSON(event)" hidden></label>
+ </div>
+ <div class="c fl" style="justify-content:space-between;border-style:dashed"><div style="min-width:0;flex:1"><h3 style="font-size:12px">獨立保存為永久網頁</h3><p class="d">複製完整 HTML 程式碼，存成 .html 檔即可加入手機主畫面永久使用。</p></div><button class="b pri" onclick="copySrc()">複製網頁碼</button></div>
+ <div class="c"><button class="b dg" style="width:100%" onclick="resetAll()">清空所有記帳資料</button></div>
+</section>
+</main>
+
+<nav>
+ <button class="nv on" data-n="records"><svg><use href="#d"/></svg>明細</button>
+ <button class="nv" data-n="stats"><svg><use href="#c"/></svg>統計</button>
+ <button class="nv" onclick="openTx('expense')" style="color:var(--ac)"><span class="fab"><svg><use href="#p"/></svg></span>記帳</button>
+ <button class="nv" data-n="backup"><svg><use href="#s"/></svg>備份</button>
+</nav>
+
+<div class="md" id="m-tx"><div class="sh">
+ <div class="mh">
+  <button class="x" onclick="closeM('m-tx')" aria-label="關閉"><svg><use href="#x"/></svg></button>
+  <div class="seg" id="mt"><button data-t="expense" class="on">支出</button><button data-t="income">收入</button></div>
+  <button class="x dg" id="mdel" onclick="delTx()" aria-label="刪除"><svg><use href="#t"/></svg></button>
+ </div>
+ <div class="amt"><span class="lb">金額 (TWD)</span><div><em class="n" id="ce"></em><b class="n" id="cd">$0</b></div></div>
+ <div class="sc"><div class="g4" id="cg"></div></div>
+ <div class="ex">
+  <div class="g2" style="gap:6px"><input id="td" type="date"><select id="tp"></select></div>
+  <input id="tn2" type="text" maxlength="200" placeholder="輸入備註說明（選填）">
+ </div>
+ <div class="pad" id="pad">
+  <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k op" data-k="BACK">⌫</button>
+  <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k op" data-k="+">+</button>
+  <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k op" data-k="-">-</button>
+  <button class="k rd" data-k="C">歸零</button><button class="k" data-k="0">0</button><button class="k" data-k="00">00</button><button class="k ok" onclick="submitTx()">儲存</button>
+ </div>
+</div></div>
+
+<div class="md" id="m-batch"><div class="sh" style="max-height:88dvh">
+ <div class="mh"><button class="x" onclick="closeM('m-batch')" aria-label="關閉"><svg><use href="#x"/></svg></button><span>批量文字快速補登</span><span style="width:32px"></span></div>
+ <div class="sc stk">
+  <p class="d">一行輸入一筆，系統會自動辨識分類、金額、支付方式與備註：</p>
+  <div class="c d" style="font-size:11px;line-height:1.7;color:var(--mu);overflow-wrap:anywhere"><b style="color:var(--tx)">輸入範例：</b><br>早餐 85 行動支付 蛋餅加紅茶<br>午餐 140 現金<br>2026-12-06 晚餐 350 信用卡 朋友聚餐<br>薪資 48000 銀行轉帳<br>投資 5000 定期定額 ETF</div>
+  <textarea id="bt" rows="6" placeholder="請在此輸入或貼上多行帳目…"></textarea>
+ </div>
+ <div class="ex"><button class="b pri" style="padding:12px" onclick="doBatch()">自動辨識並全部匯入</button></div>
+</div></div>
+
+<div class="md" id="m-th"><div class="sh" style="max-height:88dvh">
+ <div class="mh"><button class="x" onclick="closeM('m-th')" aria-label="關閉"><svg><use href="#x"/></svg></button><span>選擇介面主題</span><span style="width:32px"></span></div>
+ <div class="ths" id="ths"></div>
+</div></div>
+
+<div class="md cn" id="m-cf"><div class="sh"><h3 id="cft" style="font-size:16px">確認操作</h3><p class="d" id="cfm"></p><div class="g2"><button class="b" onclick="closeM('m-cf')">取消</button><button class="b pri" id="cfo" style="background:var(--exp);border-color:var(--exp);color:#fff">確定</button></div></div></div>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i),KEY='pocket_ledger_data_v2',TK='pocket_ledger_theme_v1';
+const PAY=['現金','信用卡','行動支付','悠遊卡/一卡通','銀行轉帳'];
+const CAT={expense:[['breakfast','早餐','🥪','#f59e0b'],['lunch','午餐','🍱','#ea580c'],['dinner','晚餐','🍜','#e11d48'],['drinks','飲料零食','🧋','#8b5cf6'],['daily','日用品','🧴','#0284c7'],['transport','交通','🚇','#2563eb'],['entertainment','娛樂','🎬','#d946ef'],['insurance','保險','🛡️','#0d9488'],['medical','醫療健康','💊','#10b981'],['shopping','服飾購物','🛍️','#ec4899'],['housing','居家水電','🏠','#4f46e5'],['invest','投資','📊','#0ea5e9'],['other_exp','其他支出','📦','#64748b']],
+income:[['salary','薪資','💼','#059669'],['bonus','獎金','🧧','#dc2626'],['investment','投資理財','📈','#2563eb'],['side','副業兼職','💻','#7c3aed'],['gift','紅包禮金','🎁','#d97706'],['other_inc','其他收入','💰','#0d9488']]};
+const THEMES=[['hud','戰術 HUD','黑底單色・瞄準框線'],['y2k','夢核 Y2K','亮面水晶・星點天空'],['edit','和風編輯','留白明朝・直排標題'],['vis','半調視覺','網點黑底・電光藍環'],['bk','後房 98','黃牆視窗・立體斜角'],['lav','幻彩手遊','薰衣草漸層・圓潤立體'],['swiss','瑞士故障','灰格螢光・硬陰影'],['slvr','銀霧時裝','鉻銀毛玻璃・高光']];
+const cat=(t,id)=>{const l=CAT[t]||CAT.expense,c=l.find(x=>x[0]===id)||l[l.length-1];return{id:c[0],name:c[1],icon:c[2],color:c[3]}};
+const pad2=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const money=n=>'$'+Math.round(+n||0).toLocaleString('zh-TW');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(x='')=>'tx-'+Date.now().toString(36)+x+Math.random().toString(36).slice(2,6);
+const ymd=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+let S={tx:[],budget:0,demo:false},tab='records',rf='all',recD=new Date(),sp='month',so=0,ct='expense',edId=null,mType='expense',mCat='breakfast',expr='0',tm=null,st=null;
+
+function clean(t){
+ if(!t||typeof t!=='object')return null;
+ const type=t.type==='income'?'income':'expense',amount=Math.round(+t.amount),dt=String(t.date||'');
+ if(!(amount>0)||!/^\d{4}-\d{2}-\d{2}$/.test(dt))return null;
+ const l=CAT[type];
+ return{id:/^[\w-]{1,60}$/.test(t.id)?t.id:uid(),type,category:l.some(c=>c[0]===t.category)?t.category:l[l.length-1][0],amount,date:dt,payment:PAY.includes(t.payment)?t.payment:'現金',note:String(t.note||'').slice(0,200)};
+}
+function demo(){
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),f=k=>fmt(new Date(y,m,Math.max(1,d-k)));
+ const mk=(i,type,category,amount,date,payment,note)=>({id:'demo-'+i,type,category,amount,date,payment,note});
+ return[mk(1,'expense','breakfast',85,f(0),'行動支付','總匯三明治＋冰美式'),mk(2,'expense','lunch',135,f(0),'現金','雞腿便當'),mk(3,'expense','transport',1200,f(1),'信用卡','TPASS 通勤月票'),mk(4,'expense','daily',340,f(1),'行動支付','全聯採買日用品'),mk(5,'expense','insurance',2850,f(2),'銀行轉帳','醫療與意外險月繳'),mk(6,'expense','entertainment',420,f(2),'信用卡','週末看電影'),mk(7,'expense','invest',3000,f(2),'銀行轉帳','ETF 定期定額'),mk(8,'income','salary',48000,fmt(new Date(y,m,1)),'銀行轉帳','本月薪資入帳')];
+}
+function load(){
+ try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&Array.isArray(p.transactions)){S.tx=p.transactions.map(clean).filter(Boolean);S.budget=Math.max(0,Math.round(+p.budget||0));S.demo=!!p.isDemo;return}}catch(e){}
+ S={tx:demo(),budget:20000,demo:true};save();
+}
+function save(){
+ const t=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ try{localStorage.setItem(KEY,JSON.stringify({transactions:S.tx,budget:S.budget,isDemo:S.demo}));$('as').textContent=`已自動存檔 (${t})`;$('lst').textContent=`最後自動存檔時間：${t}`}catch(e){toast('本機儲存空間不可用，請匯出備份')}
+}
+function refresh(){tab==='records'?rec():tab==='stats'?stats():info()}
+
+/* ---------- 主題 ---------- */
+function applyTheme(id){
+ if(!THEMES.some(t=>t[0]===id))id='lav';
+ document.documentElement.dataset.th=id;
+ try{localStorage.setItem(TK,id)}catch(e){}
+ const t=THEMES.find(x=>x[0]===id);$('tn').textContent=`目前：${t[1]}（${t[2]}）`;
+ if($('m-th').classList.contains('on'))renderThemes();
+}
+function renderThemes(){
+ const cur=document.documentElement.dataset.th;
+ $('ths').innerHTML=THEMES.map(t=>`<button class="th${t[0]===cur?' on':''}" data-id="${t[0]}"><div class="pv" data-th="${t[0]}"><div class="c hero"><div class="hl"><span class="lb">結餘</span></div><b class="n">$12,800</b></div><div class="m"><span class="b pri">記帳</span><span class="b">支出</span></div></div>${t[1]}<small>${t[2]}</small></button>`).join('');
+}
+function openTheme(){renderThemes();openM('m-th')}
+
+/* ---------- 導覽 ---------- */
+function switchTab(t){
+ tab=t;
+ ['records','stats','backup'].forEach(k=>{$('v-'+k).hidden=k!==t;document.querySelector(`[data-n=${k}]`).classList.toggle('on',k===t)});
+ $('main').scrollTop=0;refresh();
+}
+
+/* ---------- 明細 ---------- */
+function shiftRec(d){recD=new Date(recD.getFullYear(),recD.getMonth()+d,1);rec()}
+function rec(){
+ const y=recD.getFullYear(),m=recD.getMonth()+1,pre=`${y}-${pad2(m)}`;
+ $('rml').textContent=`${y}年 ${m}月`;$('demo').hidden=!(S.demo&&S.tx.length);
+ let ti=0,te=0;const mt=[];
+ for(const t of S.tx)if(t.date.startsWith(pre)){mt.push(t);t.type==='income'?ti+=t.amount:te+=t.amount}
+ const bal=ti-te;
+ $('sb').textContent=(bal<0?'-':'')+money(Math.abs(bal));$('si').textContent=money(ti);$('se').textContent=money(te);
+ if(S.budget>0){const rm=S.budget-te,pc=Math.min(100,Math.round(te/S.budget*100));$('bdg').textContent=rm>=0?`剩餘預算 ${money(rm)}`:`超支 ${money(-rm)}`;$('bw').hidden=false;$('bf').style.width=pc+'%';$('bf').style.background=pc>=90?'var(--he)':'var(--hi)'}
+ else{$('bdg').textContent='預算未設定';$('bw').hidden=true}
+ const kw=$('rs').value.trim().toLowerCase(),L=$('list');
+ const ft=mt.filter(t=>{if(rf!=='all'&&t.type!==rf)return false;if(!kw)return true;return cat(t.type,t.category).name.toLowerCase().includes(kw)||t.note.toLowerCase().includes(kw)||t.payment.toLowerCase().includes(kw)});
+ if(!ft.length){L.innerHTML='<div class="c emp">📝<b>本月尚無符合的紀錄</b>點擊下方「記帳」按鈕或上方「批量補登」開始記錄</div>';return}
+ const g={};ft.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
+ const wk=['週日','週一','週二','週三','週四','週五','週六'];
+ L.innerHTML=Object.keys(g).sort().reverse().map(ds=>{
+  let de=0,di=0;
+  const rows=g[ds].map(t=>{const c=cat(t.type,t.category),ic=t.type==='income';ic?di+=t.amount:de+=t.amount;
+   return`<div class="row" data-id="${esc(t.id)}"><div class="rl"><div class="ic" style="background:${c.color}2e">${c.icon}</div><div class="rt"><div class="rn"><em>${c.name}</em><span>${esc(t.payment)}</span></div><p>${t.note?esc(t.note):'點擊編輯明細'}</p></div></div><div class="am n ${ic?'inc':''}">${ic?'+':'-'}${money(t.amount)}</div></div>`}).join('');
+  const d=ymd(ds),sub=[de&&`支 ${money(de)}`,di&&`收 ${money(di)}`].filter(Boolean).join(' · ');
+  return`<div class="c day"><div class="dh"><span>${d.getMonth()+1}月${d.getDate()}日 ${wk[d.getDay()]}</span><span class="n">${sub}</span></div>${rows}</div>`}).join('');
+}
+
+/* ---------- 統計 ---------- */
+function shiftSt(d){so+=d;stats()}
+function rng(){
+ const n=new Date();let s,e,lab,days;
+ if(sp==='week'){const dw=n.getDay()||7;s=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dw+1+so*7);e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);lab=`${s.getMonth()+1}/${s.getDate()} - ${e.getMonth()+1}/${e.getDate()}`;days=7}
+ else if(sp==='month'){s=new Date(n.getFullYear(),n.getMonth()+so,1);e=new Date(s.getFullYear(),s.getMonth()+1,0);lab=`${s.getFullYear()}年 ${s.getMonth()+1}月`;days=e.getDate()}
+ else{const y=n.getFullYear()+so;s=new Date(y,0,1);e=new Date(y,11,31);lab=`${y}年 全年`;days=Math.round((e-s)/864e5)+1}
+ if(so===0)days=Math.min(days,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-s)/864e5)+1);
+ return{s:fmt(s),e:fmt(e),lab,days:Math.max(1,days),st:s,nb:sp==='week'?7:sp==='month'?e.getDate():12};
+}
+function stats(){
+ const r=rng();$('spl').textContent=r.lab;
+ let te=0,ti=0,tt=0;const bs=Array(r.nb).fill(0),cs={};
+ for(const t of S.tx){
+  if(t.date<r.s||t.date>r.e)continue;
+  t.type==='income'?ti+=t.amount:te+=t.amount;
+  if(t.type!==ct)continue;
+  const i=sp==='week'?Math.round((ymd(t.date)-r.st)/864e5):sp==='month'?+t.date.slice(8,10)-1:+t.date.slice(5,7)-1;
+  if(i<0||i>=r.nb)continue;
+  bs[i]+=t.amount;tt+=t.amount;cs[t.category]=(cs[t.category]||0)+t.amount;
+ }
+ const net=ti-te;
+ $('ste').textContent=money(te);$('sti').textContent=money(ti);$('stn').textContent=(net<0?'-':'')+money(Math.abs(net));$('sta').textContent=money(te/r.days);
+ const mx=Math.max(1,...bs),wl=['一','二','三','四','五','六','日'];
+ const B=$('bars');B.style.setProperty('--k',ct==='expense'?'var(--exp)':'var(--inc)');
+ B.innerHTML=bs.map((v,i)=>{const lb=sp==='week'?wl[i]:sp==='month'?((i===0||(i+1)%5===0)?i+1:''):i+1;
+  return`<div class="bar${v?'':' z'}" title="${money(v)}"><i style="height:${v?Math.max(8,Math.round(v/mx*100)):4}%"></i><span>${lb}</span></div>`}).join('');
+ $('sct').textContent=ct==='expense'?'支出分類佔比':'收入分類佔比';
+ const rk=Object.keys(cs).map(id=>({c:cat(ct,id),a:cs[id],p:Math.round(cs[id]/tt*100)})).sort((a,b)=>b.a-a.a);
+ if(!rk.length){$('donut').innerHTML=`<div class="d" style="padding:20px 0;font-size:12px;color:var(--mu)">此期間尚無${ct==='expense'?'支出':'收入'}紀錄</div>`;$('cl').innerHTML='';return}
+ const R=52,C=2*Math.PI*R;let cum=0;
+ const seg=rk.map(x=>{const q=x.a/tt,o=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${x.c.color}" stroke-width="18" stroke-dasharray="${q*C} ${C}" stroke-dashoffset="${-cum*C}" transform="rotate(-90 70 70)"/>`;cum+=q;return o}).join('');
+ $('donut').innerHTML=`<div style="position:relative;width:140px;height:140px"><svg style="width:140px;height:140px;stroke-width:0" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--s2)" stroke-width="18"/>${seg}</svg><div style="position:absolute;inset:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><span class="lb" style="font-size:10px">總計</span><b class="n" style="font-size:13px;overflow-wrap:anywhere;line-height:1.2">${money(tt)}</b></div></div>`;
+ $('cl').innerHTML=rk.map(x=>`<div style="display:block"><div><span class="cn2"><span class="ic" style="background:${x.c.color}2e">${x.c.icon}</span><b>${x.c.name}</b><em>${x.p}%</em></span><span class="n" style="flex:none">${money(x.a)}</span></div><div class="pg"><i style="width:${Math.max(3,x.p)}%;background:${x.c.color}"></i></div></div>`).join('');
+}
+
+/* ---------- 記帳彈窗 / 計算機 ---------- */
+function openM(id){$(id).classList.add('on')}
+function closeM(id){$(id).classList.remove('on')}
+function openTx(type,tx){
+ edId=tx?tx.id:null;$('mdel').style.visibility=tx?'visible':'hidden';
+ $('td').value=tx?tx.date:fmt(new Date());$('tp').value=tx?tx.payment:'現金';$('tn2').value=tx?tx.note:'';
+ expr=tx?String(tx.amount):'0';calc();setType(tx?tx.type:type,tx&&tx.category);openM('m-tx');
+}
+function setType(t,c){
+ mType=t;[...$('mt').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ const l=CAT[t];mCat=c&&l.some(x=>x[0]===c)?c:l[0][0];catGrid();
+}
+function catGrid(){
+ $('cg').innerHTML=CAT[mType].map(c=>`<button class="cat${c[0]===mCat?' on':''}" data-c="${c[0]}"><span>${c[2]}</span><span>${c[1]}</span></button>`).join('');
+}
+function evalE(e){const t=e.match(/[+-]?\d+/g);return t?Math.max(0,Math.round(t.reduce((a,b)=>a+Number(b),0))):0}
+function calc(){const op=/[+-]/.test(expr.slice(1));$('ce').textContent=op?expr:'';$('cd').textContent=money(op?evalE(expr):Number(expr)||0)}
+function key(k){
+ if(k==='C')expr='0';
+ else if(k==='BACK')expr=expr.length>1?expr.slice(0,-1):'0';
+ else if(k==='+'||k==='-')expr=/[+-]$/.test(expr)?expr.slice(0,-1)+k:expr+k;
+ else if(expr==='0')expr=k==='00'?'0':k;
+ else if(/[+-]0$/.test(expr))expr=expr.slice(0,-1)+(k==='00'?'0':k);
+ else if(expr.length<15)expr+=k;
+ calc();
+}
+function submitTx(){
+ const a=evalE(expr);if(a<=0)return toast('請輸入大於 0 的金額');
+ const date=$('td').value||fmt(new Date()),o={type:mType,category:mCat,amount:a,date,payment:$('tp').value||'現金',note:$('tn2').value.trim().slice(0,200)};
+ if(edId){const i=S.tx.findIndex(t=>t.id===edId);if(i>-1)S.tx[i]={...S.tx[i],...o};toast('已更新帳目')}
+ else{S.tx.unshift({id:uid(),...o});S.demo=false;toast('已新增並自動存檔')}
+ save();closeM('m-tx');recD=new Date(+date.slice(0,4),+date.slice(5,7)-1,1);refresh();
+}
+function delTx(){if(!edId)return;S.tx=S.tx.filter(t=>t.id!==edId);save();closeM('m-tx');toast('已刪除該筆帳目');refresh()}
+
+/* ---------- 備份與設定 ---------- */
+function info(){$('bc').textContent=`${S.tx.length} 筆紀錄`;$('bud').value=S.budget>0?S.budget:''}
+function saveBudget(){const v=Math.max(0,Math.round(+$('bud').value||0));S.budget=v;save();toast(v>0?`已設定每月預算 ${money(v)}`:'已取消每月預算上限')}
+function copyText(text,ok){
+ const fb=()=>{const a=document.createElement('textarea');a.value=text;a.readOnly=true;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,text.length);let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();toast(r?ok:'複製失敗，請手動選取複製')};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>toast(ok),fb);else fb();
+}
+const payload=()=>JSON.stringify({version:2,exportedAt:new Date().toISOString(),budget:S.budget,transactions:S.tx});
+function copyBackup(){copyText(payload(),`已複製備份碼（共 ${S.tx.length} 筆）`)}
+function adopt(raw,msg){
+ const p=JSON.parse(raw);if(!p||!Array.isArray(p.transactions))throw 0;
+ S.tx=p.transactions.map(clean).filter(Boolean);if(p.budget!=null)S.budget=Math.max(0,Math.round(+p.budget||0));S.demo=false;save();info();toast(msg(S.tx.length));
+}
+function restoreCode(){
+ const v=$('pb').value.trim();if(!v)return toast('請先貼上備份碼');
+ try{adopt(v,n=>`成功還原 ${n} 筆帳目！`);$('pb').value=''}catch(e){toast('備份碼格式不正確，請確認是否完整貼上')}
+}
+function dl(content,name,mime){
+ try{const u=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('已開始下載（若無反應請改用複製備份碼）')}
+ catch(e){toast('目前環境不支援下載，請改用「複製備份碼」')}
+}
+function exportCSV(){
+ if(!S.tx.length)return toast('目前沒有可匯出的資料');
+ const q=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return`"${s.replace(/"/g,'""')}"`};
+ const rows=S.tx.map(t=>[t.date,t.type==='income'?'收入':'支出',cat(t.type,t.category).name,t.amount,q(t.payment),q(t.note)].join(','));
+ dl('\uFEFF'+['日期,收支類型,分類,金額,支付方式,備註',...rows].join('\n'),`記帳明細_${fmt(new Date())}.csv`,'text/csv;charset=utf-8;');
+}
+function exportJSON(){dl(payload(),`記帳備份_${fmt(new Date())}.json`,'application/json')}
+function importJSON(e){
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{adopt(r.result,n=>`成功匯入 ${n} 筆紀錄！`)}catch(x){toast('檔案格式錯誤，無法還原')}e.target.value=''};r.readAsText(f);
+}
+async function copySrc(){
+ let h='';try{h=await(await fetch(location.href)).text()}catch(e){}
+ if(h.length<5000)h='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ copyText(h,'已複製完整網頁原始碼！');
+}
+
+/* ---------- 批量補登 ---------- */
+const RULES=[['income','salary','薪資 薪水 月薪'],['income','bonus','獎金 年終 分紅'],['income','investment','股息 利息 配息 獲利 賣股'],['income','side','副業 兼職 接案'],['income','gift','紅包 零用 中獎'],['income','other_inc','收入 入帳 退款'],['expense','invest','投資 買股 基金 etf 定期定額 股票 美股 加密'],['expense','breakfast','早餐 早點 蛋餅 三明治'],['expense','lunch','午餐 中餐 便當'],['expense','dinner','晚餐 宵夜 聚餐'],['expense','drinks','飲料 咖啡 手搖 零食 下午茶 珍奶'],['expense','daily','日用 全聯 家樂福 超商 生活 衛生紙'],['expense','transport','交通 捷運 公車 高鐵 台鐵 加油 停車 計程車 uber 悠遊卡'],['expense','entertainment','娛樂 電影 遊戲 唱歌 ktv 旅遊'],['expense','insurance','保險 保費'],['expense','medical','醫療 看病 掛號 藥局 牙醫'],['expense','shopping','服飾 購物 衣服 鞋子 網購 蝦皮'],['expense','housing','房租 水電 電費 水費 瓦斯 網路 電信 手機費']].map(r=>[r[0],r[1],r[2].split(' ')]);
+function detect(s){const l=s.toLowerCase();for(const r of RULES)if(r[2].some(k=>l.includes(k)))return{type:r[0],category:r[1]};return{type:'expense',category:'other_exp'}}
+function detectPay(s){
+ if(/信用卡|刷卡/.test(s))return'信用卡';if(/行動支付|line\s*pay|街口|apple\s*pay|全支付|台灣pay/i.test(s))return'行動支付';
+ if(/悠遊卡|一卡通|icash/i.test(s))return'悠遊卡/一卡通';if(/轉帳|匯款|網銀/.test(s))return'銀行轉帳';return'現金';
+}
+function doBatch(){
+ const raw=$('bt').value.trim();if(!raw)return toast('請先輸入至少一筆帳目');
+ const today=fmt(new Date());let n=0;
+ raw.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach((line,i)=>{
+  let w=line.replace(/(\d),(\d{3})/g,'$1$2'),date=today;
+  const dm=w.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if(dm){date=`${dm[1]}-${pad2(dm[2])}-${pad2(dm[3])}`;w=w.replace(dm[0],' ')}
+  const nm=w.match(/\d+(?:\.\d+)?/);if(!nm)return;
+  const amount=Math.round(+nm[0]);if(amount<=0)return;
+  w=w.replace(nm[0],' ').trim();
+  const c=detect(w),tx=clean({id:uid('-'+i),type:c.type,category:c.category,amount,date,payment:detectPay(w),note:w.replace(/\s+/g,' ').trim()});
+  if(tx){S.tx.unshift(tx);n++}
+ });
+ if(!n)return toast('未能辨識出有效金額，請確認格式');
+ S.demo=false;save();closeM('m-batch');switchTab('records');toast(`成功批量補登 ${n} 筆帳目！`);
+}
+function openBatch(){$('bt').value='';openM('m-batch')}
+
+/* ---------- 確認框 / Toast ---------- */
+function ask(t,m,fn){$('cft').textContent=t;$('cfm').textContent=m;$('cfo').onclick=()=>{closeM('m-cf');fn()};openM('m-cf')}
+function clearDemo(){ask('清空範例資料','確定要移除預設的範例帳目，開始建立你自己的空白記帳本嗎？',()=>{S.tx=[];S.demo=false;save();rec();toast('已清空範例資料')})}
+function resetAll(){ask('清空所有資料','此動作會刪除本機內所有的收支紀錄（建議先複製備份碼），確定要清空嗎？',()=>{S.tx=[];S.demo=false;save();info();toast('已清空所有記帳資料')})}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- 事件委派 ---------- */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)switchTab(b.dataset.n)});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const t=S.tx.find(x=>x.id===r.dataset.id);if(t)openTx(t.type,t)});
+$('rf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;rf=b.dataset.f;[...$('rf').children].forEach(x=>x.classList.toggle('on',x===b));rec()});
+$('rs').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(rec,150)});
+$('sg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;sp=b.dataset.p;so=0;[...$('sg').children].forEach(x=>x.classList.toggle('on',x===b));stats()});
+$('ctp').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ct=b.dataset.c;[...$('ctp').children].forEach(x=>x.classList.toggle('on',x===b));stats()});
+$('mt').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setType(b.dataset.t)});
+$('cg').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){mCat=b.dataset.c;catGrid()}});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+$('ths').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){applyTheme(b.dataset.id);toast('已套用「'+THEMES.find(t=>t[0]===b.dataset.id)[1]+'」')}});
+document.querySelectorAll('.md').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.md.on').forEach(m=>m.classList.remove('on'))});
+
+/* ---------- 啟動 ---------- */
+$('tp').innerHTML=PAY.map(p=>`<option>${p}</option>`).join('');
+let sv='lav';try{sv=localStorage.getItem(TK)||'lav'}catch(e){}
+load();applyTheme(sv);switchTab('records');
+</script>
 </body>
 </html>
